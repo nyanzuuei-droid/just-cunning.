@@ -1,0 +1,3390 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ジャスト・カンニング 〜適応型・期末考査＆自作テスト対策版〜</title>
+  <meta name="description" content="高校の期末考査を舞台にした一人称ステルスアクション＆適応型4択テスト対策ゲーム！自力即答で偏差値UP、自作問題のCSV取り込み・弱点克服モードも搭載。" />
+
+  <!-- ▼ OGP / SNSシェアカード設定 ▼ -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ジャスト・カンニング 〜適応型・期末考査＆自作テスト対策版〜" />
+  <meta property="og:description" content="先生の9パターン監視AIをかいくぐり赤点を回避せよ！自力即答＆自作テスト対策にも対応した新感覚ステルス暗記ゲーム。" />
+  <meta property="og:url" content="https://nyanzuuei-droid.github.io/just-cunning/" />
+  <meta property="og:image" content="https://nyanzuuei-droid.github.io/just-cunning/ogp.png.jpeg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- ▲ OGP設定ここまで ▲ -->
+
+  <!-- ▼ Google Analytics 4 (GA4) 計測タグ（下の「G-XXXXXXXXXX」の2か所を、ご自身のGA4測定IDに書き換えてください） ▼ -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+  <!-- ▲ GA4 計測タグここまで ▲ -->
+  <style>
+    /* =====================================================================
+       ベーススタイル（完全オフライン・PC/スマホ横画面最適化）
+       ===================================================================== */
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+      font-family: inherit;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", "Yu Gothic", system-ui, sans-serif;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .hidden { display: none !important; }
+
+    #game-shell {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #1e293b;
+    }
+
+    /* 上部〜背景：一人称・高精細高校教室Canvas */
+    #classroom-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 演出オーバーレイ群 */
+    #dark-terror-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      background: radial-gradient(circle at 50% 35%, rgba(2, 6, 23, 0.14) 16%, rgba(2, 6, 23, 0.82) 100%);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    #dark-terror-overlay.active { opacity: 1; }
+
+    #guilt-haze {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 16;
+      background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(88, 28, 135, 0.44) 100%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    #vignette-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 17;
+      box-shadow: inset 0 0 115px rgba(153, 27, 27, 0.86);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    #close-pressure {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 18;
+      box-shadow: inset 0 0 75px rgba(234, 179, 8, 0.58);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    #flash-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    /* 上部スリムHUD */
+    #hud-bar {
+      position: fixed;
+      top: 6px;
+      left: 10px;
+      right: 10px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(148, 163, 184, 0.42);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+    .hud-stage-pill {
+      background: linear-gradient(135deg, #1d4ed8, #0369a1);
+      border-color: #7dd3fc;
+      color: #ffffff;
+    }
+    .hud-stage-pill.endless { background: linear-gradient(135deg, #9333ea, #be123c); border-color: #f9a8d4; }
+    .hud-stage-pill.custom { background: linear-gradient(135deg, #047857, #0f766e); border-color: #6ee7b7; }
+    .hud-stage-pill.weakness { background: linear-gradient(135deg, #b45309, #be123c); border-color: #fcd34d; }
+
+    .hud-score-wrap {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid #facc15;
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #fde047;
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+    }
+    #hud-pass-mark { font-size: 11px; color: #94a3b8; }
+    #hud-pass-mark.cleared { color: #34d399; }
+
+    .hud-bpm { border-color: rgba(251, 113, 133, 0.6); color: #fda4af; }
+    .hud-bpm.danger { background: rgba(159, 18, 57, 0.92); color: #fff; border-color: #fda4af; }
+    .hud-timer-pill {
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid #38bdf8;
+      border-radius: 999px;
+      padding: 3px 13px;
+      font-size: 15px;
+      font-weight: 900;
+      color: #e0f2fe;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .hud-meter-wrap { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+    .meter-track { width: 44px; height: 7px; background: rgba(51, 65, 85, 0.9); border-radius: 999px; overflow: hidden; }
+    .meter-fill { height: 100%; width: 0%; transition: width 0.1s ease; }
+    #hud-noise-bar { background: linear-gradient(90deg, #38bdf8, #facc15, #ef4444); }
+    #hud-guilt-bar { background: linear-gradient(90deg, #a855f7, #ec4899); }
+
+    #btn-mute {
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      border: 1.5px solid rgba(148, 163, 184, 0.5);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* 適応型難易度変更トースト（右上） */
+    #adaptive-toast {
+      position: fixed;
+      top: 44px;
+      right: 12px;
+      z-index: 35;
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid #38bdf8;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #e0f2fe;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateX(16px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #adaptive-toast.show { opacity: 1; transform: translateX(0); }
+    #adaptive-toast.up { border-color: #f43f5e; color: #fecdd3; }
+    #adaptive-toast.down { border-color: #34d399; color: #a7f3d0; }
+
+    /* スキル一覧バー＆ステータスバナー */
+    #skills-bar {
+      position: fixed;
+      top: 40px;
+      left: 10px;
+      z-index: 28;
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .skill-chip {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #bae6fd;
+    }
+
+    #stage-status-banner {
+      position: fixed;
+      top: 42px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 29;
+      padding: 4px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+    #stage-status-banner.silent-terror { display: flex; background: rgba(15, 23, 42, 0.94); border: 1.5px solid #facc15; color: #fde047; }
+    #stage-status-banner.listening-on { display: flex; background: rgba(6, 78, 59, 0.92); border: 1.5px solid #34d399; color: #a7f3d0; }
+    #stage-status-banner.listening-off { display: flex; background: rgba(127, 29, 29, 0.94); border: 1.5px solid #f87171; color: #fecaca; }
+    #stage-status-banner.final-alert { display: flex; background: rgba(127, 29, 29, 0.95); border: 2px solid #facc15; color: #fde047; }
+
+    #fever-banner {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 29;
+      padding: 3px 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #eab308, #0284c7);
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 900;
+      display: none;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.85);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* 罪悪感モノローグ層 */
+    #monologue-layer {
+      position: fixed;
+      top: 94px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 27;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      width: 90%;
+      max-width: 540px;
+    }
+    .mono-toast {
+      background: rgba(15, 23, 42, 0.88);
+      border-left: 3px solid #a855f7;
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #e2e8f0;
+      animation: monoFade 2.6s forwards;
+      text-align: center;
+    }
+    .mono-toast.urgent { border-left-color: #facc15; color: #fef08a; background: rgba(69, 10, 10, 0.92); }
+    .mono-toast.self { border-left-color: #34d399; color: #a7f3d0; background: rgba(6, 78, 59, 0.92); }
+    @keyframes monoFade {
+      0% { opacity: 0; transform: translateY(6px); }
+      12% { opacity: 1; transform: translateY(0); }
+      82% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-6px); }
+    }
+
+    /* =====================================================================
+       下部デュアルモード領域（画面下部 約48%：左25%＝隠れる／右75%＝4択テスト）
+       ===================================================================== */
+    #bottom-deck {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 8px;
+      height: 47vh;
+      min-height: 205px;
+      max-height: 350px;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: 25% 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    #btn-hide {
+      position: relative;
+      cursor: pointer;
+      border: 3px solid #38bdf8;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.94), rgba(30, 58, 138, 0.94));
+      color: #e0f2fe;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      transition: transform 0.08s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    #btn-hide .hide-icon { font-size: 38px; line-height: 1; }
+    #btn-hide .hide-title { font-size: 18px; font-weight: 900; }
+    #btn-hide .hide-sub { font-size: 11px; color: #93c5fd; font-weight: 700; text-align: center; line-height: 1.4; }
+    #btn-hide.active {
+      transform: scale(0.97);
+      border-color: #34d399;
+      background: linear-gradient(160deg, rgba(6, 78, 59, 0.96), rgba(4, 120, 87, 0.96));
+      color: #ecfdf5;
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.75);
+    }
+    #btn-hide.just-ready {
+      border-color: #fde047;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.95);
+      animation: justPulse 0.25s infinite alternate;
+    }
+    @keyframes justPulse { from { transform: scale(1); } to { transform: scale(1.03); } }
+
+    #desk-game-wrap {
+      position: relative;
+      border-radius: 18px;
+      border: 3px solid rgba(148, 163, 184, 0.65);
+      background: #fdfcf7;
+      background-image: repeating-linear-gradient(transparent, transparent 25px, rgba(148, 163, 184, 0.22) 25px, rgba(148, 163, 184, 0.22) 26px);
+      color: #1e293b;
+      overflow: hidden;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    #desk-game-wrap.fever-border { border-color: #facc15; box-shadow: 0 0 28px rgba(250, 204, 21, 0.85); }
+    #desk-game-wrap.hiding-border { border-color: #34d399; box-shadow: 0 0 22px rgba(52, 211, 153, 0.7); }
+
+    #exam-header {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 5px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .exam-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .subj-tag {
+      background: #0284c7;
+      color: #ffffff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 900;
+    }
+    .lv-tag {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .lv-tag.lv1 { background: #065f46; color: #a7f3d0; border: 1px solid #34d399; }
+    .lv-tag.lv2 { background: #92400e; color: #fef08a; border: 1px solid #facc15; }
+    .lv-tag.lv3 { background: #9f1239; color: #fecdd3; border: 1px solid #fb7185; }
+    .weak-tag {
+      background: #7c2d12;
+      color: #fed7aa;
+      border: 1px solid #fb923c;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .sheet-progress {
+      background: rgba(250, 204, 21, 0.2);
+      border: 1px solid #facc15;
+      color: #fde047;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 900;
+    }
+    .peek-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      color: #cbd5e1;
+      min-width: 160px;
+    }
+    .peek-track {
+      flex: 1;
+      height: 10px;
+      background: #334155;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+    #peek-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #facc15, #ef4444);
+      transition: width 0.06s linear;
+    }
+    .peek-mark { position: absolute; top: 0; bottom: 0; width: 1.5px; background: rgba(255, 255, 255, 0.5); }
+
+    #quiz-body {
+      flex: 1;
+      padding: 8px 14px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      position: relative;
+    }
+    .q-box {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #cbd5e1;
+      border-left: 5px solid #1e293b;
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      position: relative;
+    }
+    .q-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 900;
+      color: #64748b;
+    }
+    #arm-guard-badge {
+      display: none;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #b45309;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 900;
+    }
+    #arm-guard-badge.active { display: inline-block; }
+    #q-text { font-size: 15.5px; font-weight: 900; color: #0f172a; line-height: 1.38; }
+
+    #choices-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      flex: 1;
+      max-height: 138px;
+    }
+    .choice-btn {
+      position: relative;
+      cursor: pointer;
+      border: 2px solid #334155;
+      border-radius: 13px;
+      background: linear-gradient(180deg, #ffffff, #f1f5f9);
+      color: #0f172a;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      box-shadow: 0 3px 0 #334155;
+      transition: transform 0.06s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .choice-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #334155; }
+    .choice-badge {
+      width: 28px; height: 28px; border-radius: 999px; background: #1e293b; color: #ffffff;
+      font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .choice-label { font-size: 14px; font-weight: 900; line-height: 1.2; flex: 1; }
+    .choice-key { font-size: 9.5px; color: #64748b; font-weight: 800; flex-shrink: 0; }
+
+    .choice-btn.eliminated { opacity: 0.42; background: #fee2e2; border-color: #fca5a5; box-shadow: none; }
+    .choice-btn.eliminated .choice-label { text-decoration: line-through 2.5px #dc2626; color: #7f1d1d; }
+
+    .choice-btn.genius-ans { border: 3px solid #dc2626; background: #fff1f2; box-shadow: 0 0 14px rgba(220, 38, 38, 0.35); }
+    .choice-btn.genius-ans::after {
+      content: '◎ 秀才の解答';
+      position: absolute; top: -9px; right: 10px; background: #dc2626; color: #ffffff;
+      font-size: 10px; font-weight: 900; padding: 1px 7px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    #eraser-overlay {
+      position: absolute; inset: 0; z-index: 16; background: rgba(254, 242, 242, 0.90);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; color: #b91c1c; font-weight: 900;
+    }
+    #eraser-overlay.active { display: flex; }
+    .eraser-icon { font-size: 38px; animation: rubEraser 0.14s infinite alternate; }
+    @keyframes rubEraser { from { transform: translateX(-14px) rotate(-12deg); } to { transform: translateX(14px) rotate(12deg); } }
+
+    #page-flip-overlay {
+      position: absolute; inset: 0; z-index: 15; pointer-events: none;
+      background: linear-gradient(120deg, #ffffff 40%, #e2e8f0 50%, #fef08a 100%);
+      display: none; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; color: #0f172a;
+    }
+    #page-flip-overlay.flipping { display: flex; animation: pageFlipAnim 0.55s ease forwards; }
+    @keyframes pageFlipAnim {
+      0% { transform: translateX(0) skewX(0deg); opacity: 0.96; }
+      55% { transform: translateX(-25%) skewX(-12deg); opacity: 0.96; }
+      100% { transform: translateX(-105%) skewX(-20deg); opacity: 0; }
+    }
+
+    #my-sheet-overlay {
+      position: absolute; inset: 0; z-index: 20; background: #fdfcf7; color: #1e293b;
+      padding: 12px 18px; display: none; flex-direction: column; justify-content: space-between;
+      background-image: repeating-linear-gradient(transparent, transparent 25px, rgba(148, 163, 184, 0.28) 25px, rgba(148, 163, 184, 0.28) 26px);
+    }
+    #my-sheet-overlay.active { display: flex; }
+    .sheet-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #334155; padding-bottom: 4px; font-weight: 900; font-size: 13px; }
+    .sheet-body { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 8px; font-size: 12px; color: #334155; }
+    .sheet-footer { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 900; }
+    .safe-badge { background: #d1fae5; color: #065f46; border: 1.5px solid #10b981; border-radius: 999px; padding: 3px 12px; }
+
+    #just-cutin { position: fixed; top: 28%; left: 50%; transform: translate(-50%, -50%) scale(0.6); z-index: 40; pointer-events: none; opacity: 0; }
+    #just-cutin.show { animation: cutinPop 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes cutinPop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55) rotate(-4deg); }
+      18% { opacity: 1; transform: translate(-50%, -50%) scale(1.08) rotate(1deg); }
+      75% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-50%, -62%) scale(0.95); }
+    }
+    .just-box {
+      padding: 10px 26px; border-radius: 18px; background: linear-gradient(90deg, #38bdf8, #fde047, #fbbf24);
+      border: 3.5px solid #ffffff; box-shadow: 0 0 40px rgba(56, 189, 248, 0.95); text-align: center;
+    }
+    .just-box.good-box { background: linear-gradient(90deg, #34d399, #a7f3d0, #38bdf8); }
+    .just-box.ok-box { background: linear-gradient(90deg, #64748b, #cbd5e1, #94a3b8); }
+    .just-main { font-size: 24px; font-weight: 900; color: #0f172a; }
+    .just-sub { font-size: 12px; font-weight: 900; color: #9f1239; }
+
+    /* =====================================================================
+       モーダル共通・タイトル画面・エディタ・リザルト復習シート
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60; background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 8px;
+    }
+    .modal-card {
+      width: 100%; max-width: 820px; max-height: 95vh; overflow-y: auto;
+      background: linear-gradient(160deg, #0f172a, #1e293b);
+      border: 2.5px solid #facc15; border-radius: 22px; padding: 14px 18px;
+      text-align: center; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .paper-logo-box {
+      position: relative; background: #fdfcf7;
+      background-image: repeating-linear-gradient(transparent, transparent 21px, rgba(148, 163, 184, 0.35) 21px, rgba(148, 163, 184, 0.35) 22px);
+      color: #0f172a; border: 2px solid #cbd5e1; border-radius: 14px;
+      padding: 8px 16px 7px; margin-bottom: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4); overflow: hidden;
+    }
+    .red-stamp {
+      position: absolute; top: 5px; right: 12px; border: 3px solid #dc2626; color: #dc2626;
+      border-radius: 50%; width: 54px; height: 54px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; font-weight: 900; font-size: 12px; line-height: 1.05; transform: rotate(14deg); opacity: 0.9;
+    }
+    .game-title { margin: 0; font-size: 25px; font-weight: 900; color: #0f172a; letter-spacing: -0.02em; }
+    .game-title span.red-accent { color: #dc2626; text-decoration: underline wavy #dc2626; }
+    .game-subtitle { margin: 3px 0 0; font-size: 11.5px; font-weight: 800; color: #475569; }
+
+    /* ハイスコア＋推定偏差値バー */
+    .hs-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .hs-card {
+      background: rgba(15, 23, 42, 0.85); border: 1.5px solid rgba(250, 204, 21, 0.55);
+      border-radius: 12px; padding: 6px 8px; display: flex; flex-direction: column; gap: 2px;
+    }
+    .hs-card.endless-hs { border-color: rgba(244, 114, 182, 0.65); }
+    .hs-card.rate-hs { border-color: rgba(56, 189, 248, 0.7); background: rgba(12, 74, 110, 0.35); }
+    .hs-label { font-size: 10px; font-weight: 900; color: #94a3b8; }
+    .hs-val { font-size: 15px; font-weight: 900; color: #fde047; }
+    .hs-card.endless-hs .hs-val { color: #f472b6; }
+    .hs-card.rate-hs .hs-val { color: #7dd3fc; }
+
+    /* 難易度セレクター（適応型 / 基礎 / 標準 / 発展） */
+    .diff-selector-wrap {
+      display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 12px; padding: 6px 10px; margin-bottom: 8px;
+    }
+    .diff-btn {
+      cursor: pointer; border: 1.5px solid #475569; border-radius: 999px;
+      background: rgba(30, 41, 59, 0.8); color: #cbd5e1;
+      padding: 4px 11px; font-size: 11.5px; font-weight: 800; transition: all 0.12s ease;
+    }
+    .diff-btn.active { background: #0284c7; border-color: #7dd3fc; color: #ffffff; box-shadow: 0 0 12px rgba(56, 189, 248, 0.5); }
+
+    /* 4つのプレイモードグリッド */
+    .mode-grid-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .mode-btn {
+      cursor: pointer; border: 2px solid #facc15; border-radius: 14px; padding: 9px 11px;
+      background: linear-gradient(150deg, #1e3a8a, #0f172a); color: #ffffff; text-align: left;
+      display: flex; flex-direction: column; gap: 3px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      transition: transform 0.1s ease, border-color 0.12s ease;
+    }
+    .mode-btn:hover { transform: translateY(-2px); border-color: #ffffff; }
+    .mode-btn.endless-btn { border-color: #f472b6; background: linear-gradient(150deg, #701a75, #0f172a); }
+    .mode-btn.custom-btn { border-color: #34d399; background: linear-gradient(150deg, #065f46, #0f172a); }
+    .mode-btn.weak-btn { border-color: #fb923c; background: linear-gradient(150deg, #7c2d12, #0f172a); }
+    .mode-title { font-size: 13.5px; font-weight: 900; color: #fde047; display: flex; align-items: center; justify-content: space-between; }
+    .mode-btn.endless-btn .mode-title { color: #fbcfe8; }
+    .mode-btn.custom-btn .mode-title { color: #a7f3d0; }
+    .mode-btn.weak-btn .mode-title { color: #fed7aa; }
+    .mode-desc { font-size: 10.5px; color: #cbd5e1; line-height: 1.35; }
+    .count-badge { background: rgba(15, 23, 42, 0.85); border: 1px solid currentColor; border-radius: 999px; padding: 1px 7px; font-size: 10px; }
+
+    .title-actions-row {
+      display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;
+    }
+    .editor-open-btn {
+      cursor: pointer; border: 2px solid #34d399; border-radius: 999px;
+      padding: 6px 16px; font-size: 12.5px; font-weight: 900;
+      background: linear-gradient(90deg, #065f46, #047857); color: #ecfdf5;
+      box-shadow: 0 3px 12px rgba(16, 185, 129, 0.35);
+    }
+    .sound-pill-btn {
+      cursor: pointer; border: 2px solid #38bdf8; border-radius: 999px; padding: 6px 16px;
+      font-size: 12px; font-weight: 900; background: rgba(14, 165, 233, 0.22); color: #e0f2fe;
+    }
+    .sound-pill-btn.muted { border-color: #64748b; background: rgba(51, 65, 85, 0.5); color: #94a3b8; }
+
+    .ctrl-hint-line { font-size: 10.5px; color: #94a3b8; }
+    kbd { background: #0f172a; border: 1px solid #64748b; border-radius: 4px; padding: 1px 4px; font-family: monospace; color: #fde047; font-weight: 800; }
+
+    /* 公開用フッター注記・リンク・広告予約枠・SNSシェアボタン */
+    .fiction-note {
+      margin-top: 6px;
+      font-size: 10px;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .text-link-btn {
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: 800;
+      text-decoration: underline;
+      padding: 2px 4px;
+    }
+    .text-link-btn:hover { color: #fde047; }
+
+    .ad-slot {
+      margin: 8px auto 0;
+      width: 100%;
+      max-width: 728px;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .ad-slot:empty { display: none; }
+
+    .share-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .share-x-btn {
+      cursor: pointer;
+      border: 1.5px solid #475569;
+      border-radius: 12px;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 900;
+      background: #020617;
+      color: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease, border-color 0.12s ease;
+    }
+    .share-x-btn:hover { transform: translateY(-1px); border-color: #38bdf8; }
+    .share-copy-btn {
+      cursor: pointer;
+      border: 1.5px solid #38bdf8;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 900;
+      background: rgba(14, 165, 233, 0.2);
+      color: #e0f2fe;
+    }
+
+    .doc-body {
+      text-align: left;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.6;
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 14px;
+      padding: 12px 14px;
+      max-height: 62vh;
+      overflow-y: auto;
+    }
+    .doc-body h3 {
+      margin: 10px 0 4px;
+      font-size: 13.5px;
+      color: #fde047;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 2px;
+    }
+    .doc-body h3:first-child { margin-top: 0; }
+    .doc-body ul { margin: 4px 0 8px 18px; padding: 0; }
+    .doc-body li { margin-bottom: 3px; }
+
+    /* 自作問題エディタモーダル */
+    .tab-bar { display: flex; gap: 6px; margin-bottom: 10px; justify-content: center; flex-wrap: wrap; }
+    .tab-btn {
+      cursor: pointer; border: 1.5px solid #475569; border-radius: 10px; padding: 6px 14px;
+      background: #0f172a; color: #94a3b8; font-size: 12px; font-weight: 900;
+    }
+    .tab-btn.active { background: #0284c7; border-color: #7dd3fc; color: #ffffff; }
+
+    .editor-panel { text-align: left; background: rgba(15, 23, 42, 0.75); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .form-field { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 800; color: #cbd5e1; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-input, .form-select, .form-textarea {
+      background: #0f172a; border: 1.5px solid #475569; border-radius: 8px; padding: 6px 9px;
+      color: #f8fafc; font-size: 12.5px; width: 100%;
+    }
+    .form-textarea { min-height: 110px; resize: vertical; font-family: monospace; font-size: 11.5px; }
+
+    .custom-list {
+      max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 8px;
+    }
+    .custom-item {
+      background: rgba(30, 41, 59, 0.9); border: 1px solid #334155; border-radius: 10px;
+      padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px;
+    }
+    .btn-mini {
+      cursor: pointer; border: none; border-radius: 8px; padding: 5px 10px; font-size: 11px; font-weight: 900;
+      background: #0284c7; color: #ffffff;
+    }
+    .btn-mini.danger { background: #be123c; }
+    .btn-mini.success { background: #059669; }
+    .btn-mini.amber { background: #d97706; }
+
+    .inline-msg {
+      min-height: 18px; font-size: 11.5px; font-weight: 800; color: #34d399; margin: 4px 0; text-align: center;
+    }
+    .inline-msg.err { color: #fb7185; }
+
+    /* リザルト復習シート */
+    .review-list {
+      max-height: 190px; overflow-y: auto; text-align: left; display: flex; flex-direction: column; gap: 6px; margin-top: 8px;
+    }
+    .review-card {
+      background: rgba(15, 23, 42, 0.85); border-left: 4px solid #fb7185; border-radius: 10px;
+      padding: 8px 10px; font-size: 11.5px;
+    }
+    .review-card.cheated { border-left-color: #c084fc; }
+
+    .primary-btn {
+      cursor: pointer; border: none; border-radius: 14px; padding: 10px 20px; font-size: 14px; font-weight: 900;
+      color: #0f172a; background: linear-gradient(90deg, #fde047, #f59e0b); box-shadow: 0 4px 16px rgba(245, 158, 11, 0.45);
+    }
+    .secondary-btn {
+      cursor: pointer; border: 2px solid #64748b; border-radius: 14px; padding: 9px 16px; font-size: 13px; font-weight: 800;
+      color: #e2e8f0; background: rgba(15, 23, 42, 0.85);
+    }
+    .tag-pill { background: #b91c1c; color: #fff; font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 999px; }
+
+    .build-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    .build-card {
+      cursor: pointer; background: rgba(15, 23, 42, 0.9); border: 2px solid #38bdf8; border-radius: 14px;
+      padding: 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 5px; color: #f8fafc;
+      transition: transform 0.1s ease, border-color 0.12s ease;
+    }
+    .build-card:hover { transform: translateY(-3px); border-color: #fde047; background: rgba(30, 58, 138, 0.65); }
+    .build-icon { font-size: 28px; }
+    .build-name { font-size: 13px; font-weight: 900; color: #fde047; }
+    .build-desc { font-size: 11px; color: #cbd5e1; line-height: 1.4; }
+
+    .res-stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      background: rgba(15, 23, 42, 0.72); border-radius: 14px; padding: 10px; margin: 8px 0; font-size: 11px;
+    }
+
+    @media (max-width: 720px) {
+      #bottom-deck { grid-template-columns: 26% 1fr; height: 48vh; min-height: 185px; }
+      #btn-hide .hide-icon { font-size: 26px; }
+      #btn-hide .hide-title { font-size: 14px; }
+      #q-text { font-size: 13px; }
+      .choice-label { font-size: 12px; }
+      .game-title { font-size: 19px; }
+      .hs-grid-3, .mode-grid-4, .build-grid, .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-shell">
+    <!-- 上部〜背景：一人称・高精細高校教室Canvas -->
+    <canvas id="classroom-canvas"></canvas>
+
+    <!-- 演出オーバーレイ -->
+    <div id="dark-terror-overlay"></div>
+    <div id="guilt-haze"></div>
+    <div id="vignette-overlay"></div>
+    <div id="close-pressure"></div>
+    <div id="flash-overlay"></div>
+
+    <!-- 上部スリムHUD -->
+    <div id="hud-bar">
+      <div class="hud-group">
+        <div id="hud-stage" class="hud-pill hud-stage-pill">1限: 国語</div>
+        <div class="hud-score-wrap">
+          <span id="hud-score" class="mono">0</span>
+          <span id="hud-pass-mark" class="mono">/40点</span>
+        </div>
+        <div id="hud-combo-badge" class="hud-pill hidden" style="color:#fde047;">🔥 <span id="hud-combo" class="mono">0</span>連続</div>
+      </div>
+
+      <div id="hud-timer-pill" class="hud-timer-pill">
+        <span id="hud-time-prefix" style="font-size:11px; color:#94a3b8;">残り</span>
+        <span id="hud-time" class="mono">55</span>
+        <span id="hud-time-unit" style="font-size:11px; color:#94a3b8;">秒</span>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-pill hud-meter-wrap" title="物音ゲージ">
+          <span>🔊音</span>
+          <div class="meter-track"><div id="hud-noise-bar" class="meter-fill"></div></div>
+        </div>
+        <div id="hud-bpm-badge" class="hud-pill hud-bpm">
+          <span id="hud-bpm-heart">💓</span>
+          <span id="hud-bpm" class="mono">72</span>
+        </div>
+        <div class="hud-pill hud-meter-wrap" title="罪悪感">
+          <span>😈</span>
+          <div class="meter-track"><div id="hud-guilt-bar" class="meter-fill"></div></div>
+        </div>
+        <button id="btn-mute">🔊 音ON</button>
+      </div>
+    </div>
+
+    <!-- 適応型難易度変動トースト（右上） -->
+    <div id="adaptive-toast">📈 難易度UP! Lv.3（発展）</div>
+
+    <div id="skills-bar"></div>
+    <div id="stage-status-banner"></div>
+    <div id="fever-banner">⚡ 超集中フィーバー発動中!!（秀才の正解◎即丸見え＆獲得点2倍） ⚡</div>
+    <div id="monologue-layer"></div>
+
+    <!-- 回避評価カットイン -->
+    <div id="just-cutin">
+      <div id="just-box" class="just-box">
+        <div id="just-main" class="just-main">⚡ JUST POKER FACE!! ⚡</div>
+        <div id="just-sub" class="just-sub">3.5秒間「超集中フィーバー」発動!!</div>
+      </div>
+    </div>
+
+    <!-- 下部デュアルモード領域（左25%＝隠れる専用 ／ 右75%＝4択テスト専用） -->
+    <div id="bottom-deck">
+      <button id="btn-hide" type="button">
+        <span class="hide-icon">🙈</span>
+        <span class="hide-title">解くフリ</span>
+        <span class="hide-sub">長押しで100%安全<br/>(Space / Shift / Z)</span>
+      </button>
+
+      <div id="desk-game-wrap">
+        <!-- テスト用紙ヘッダー -->
+        <div id="exam-header">
+          <div class="exam-meta">
+            <span id="exam-qnum" class="mono">問1</span>
+            <span id="exam-subj-tag" class="subj-tag">現代文</span>
+            <span id="exam-lv-tag" class="lv-tag lv2">Lv.2 標準</span>
+            <span id="exam-weak-tag" class="weak-tag hidden">🩹弱点</span>
+            <span id="exam-sheet-prog" class="sheet-progress mono">シート#1 (1/5問)</span>
+          </div>
+          <div class="peek-bar-wrap">
+            <span>👁️覗き見</span>
+            <div class="peek-track">
+              <div id="peek-fill"></div>
+              <div class="peek-mark" style="left:33%;"></div>
+              <div class="peek-mark" style="left:66%;"></div>
+            </div>
+            <span id="peek-pct" class="mono" style="width:32px; text-align:right;">0%</span>
+          </div>
+        </div>
+
+        <!-- 問題文＆4択ボタン -->
+        <div id="quiz-body">
+          <div class="q-box">
+            <div class="q-top-row">
+              <span id="q-hint-status">💡 自力即答でボーナス＆偏差値UP！待つと隣の答案にピントが合う…</span>
+              <span id="arm-guard-badge">✋ 秀才が腕でガード中（ピント減速）</span>
+            </div>
+            <div id="q-text">問題文を読み込み中…</div>
+          </div>
+
+          <div id="choices-grid">
+            <button class="choice-btn" data-idx="0">
+              <span class="choice-badge">A</span>
+              <span class="choice-label" id="choice-0">選択肢A</span>
+              <span class="choice-key">[1/J/←]</span>
+            </button>
+            <button class="choice-btn" data-idx="1">
+              <span class="choice-badge">B</span>
+              <span class="choice-label" id="choice-1">選択肢B</span>
+              <span class="choice-key">[2/K/↓]</span>
+            </button>
+            <button class="choice-btn" data-idx="2">
+              <span class="choice-badge">C</span>
+              <span class="choice-label" id="choice-2">選択肢C</span>
+              <span class="choice-key">[3/L/↑]</span>
+            </button>
+            <button class="choice-btn" data-idx="3">
+              <span class="choice-badge">D</span>
+              <span class="choice-label" id="choice-3">選択肢D</span>
+              <span class="choice-key">[4/;/→]</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 誤答・消しゴムゴシゴシ硬直オーバーレイ -->
+        <div id="eraser-overlay">
+          <div class="eraser-icon">🧽</div>
+          <div style="font-size:15px;">しまった、書き間違い!! 消しゴムで消去中…</div>
+          <div style="font-size:11px; color:#7f1d1d;">（ゴシゴシ音で先生の聴覚ゲージ上昇！）</div>
+        </div>
+
+        <!-- ページめくり演出 -->
+        <div id="page-flip-overlay">📄 ペラッ!! シート制覇ボーナス +15点!!</div>
+
+        <!-- 擬態中オーバーレイ -->
+        <div id="my-sheet-overlay">
+          <div class="sheet-header">
+            <span id="my-sheet-title">令和8年度 2学期 期末考査 計算メモ・解答用紙</span>
+            <span class="mono">2年3組 14番</span>
+          </div>
+          <div class="sheet-body">
+            <div>
+              <div style="font-weight:900; color:#475569;">【真剣に考え中… 模範メモ】</div>
+              <div style="margin-top:4px; color:#64748b;">・設問のキーワードと条件を整理して検討する<br/>・消去法で明らかに誤りの選択肢を除外する</div>
+            </div>
+            <div>
+              <div style="font-weight:900; color:#475569;">【計算・要点メモ欄】</div>
+              <div style="margin-top:4px; color:#64748b;">D = b² - 4ac, sin²θ + cos²θ = 1<br/>F = ma, V = RI …… なるほど、こうか！</div>
+            </div>
+          </div>
+          <div class="sheet-footer">
+            <span class="safe-badge">🛡️ 真面目に解くフリ中（100%安全・物音ゲージ減少）</span>
+            <span class="mono" style="color:#475569;">シャーペンで真剣にメモ中… ✏️</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- タイトル画面 -->
+    <div id="title-screen" class="modal-backdrop">
+      <div class="modal-card">
+        <div class="paper-logo-box">
+          <div class="red-stamp">赤点<br/>回避!!</div>
+          <h1 class="game-title">ジャスト・<span class="red-accent">カンニング</span></h1>
+          <div style="font-size:13.5px; font-weight:900; color:#b91c1c;">〜適応型・期末考査＆自作テスト対策版〜</div>
+          <p class="game-subtitle">AI適応難易度 × 自作テスト対策＆弱点克服 × 一人称FPS先生9パターンAI</p>
+        </div>
+
+        <!-- ハイスコア＆推定偏差値 -->
+        <div class="hs-grid-3">
+          <div class="hs-card">
+            <div class="hs-label">🏆 3限モード HIGH SCORE</div>
+            <div id="hs-3period" class="hs-val mono">0点 (ランク -)</div>
+          </div>
+          <div class="hs-card endless-hs">
+            <div class="hs-label">🔥 エンドレス HIGH SCORE</div>
+            <div id="hs-endless" class="hs-val mono">0点 (最高 0問)</div>
+          </div>
+          <div class="hs-card rate-hs">
+            <div class="hs-label">🎓 推定学力（偏差値レート）</div>
+            <div id="hs-rating" class="hs-val mono">偏差値 50.0</div>
+          </div>
+        </div>
+
+        <!-- 出題難易度モード選択 -->
+        <div class="diff-selector-wrap">
+          <span style="font-size:11px; font-weight:900; color:#94a3b8;">出題レベル:</span>
+          <button class="diff-btn active" data-diff="AUTO">🤖 オート適応(推奨)</button>
+          <button class="diff-btn" data-diff="1">🟢 基礎固定(Lv.1)</button>
+          <button class="diff-btn" data-diff="2">🟡 標準固定(Lv.2)</button>
+          <button class="diff-btn" data-diff="3">🔴 発展固定(Lv.3)</button>
+        </div>
+
+        <!-- 4プレイモード -->
+        <div class="mode-grid-4">
+          <button id="btn-mode-3period" class="mode-btn">
+            <div class="mode-title"><span>🏫 3限モード（期末考査制覇）</span></div>
+            <div class="mode-desc">1限:国語 → 2限:英語(リスニング波形) → 3限:理数社総合（各55秒・休み時間ビルドあり）</div>
+          </button>
+          <button id="btn-mode-endless" class="mode-btn endless-btn">
+            <div class="mode-title"><span>🔥 エンドレスモード</span></div>
+            <div class="mode-desc">全72問から無限出題！5問ごとに警戒LvUP＆10問ごとに休み時間ビルド強化。</div>
+          </button>
+          <button id="btn-mode-custom" class="mode-btn custom-btn">
+            <div class="mode-title">
+              <span>📚 自作テスト対策モード</span>
+              <span id="badge-custom-count" class="count-badge mono">0問</span>
+            </div>
+            <div class="mode-desc">自分で登録した問題だけで出題！（<span id="custom-submode-label">エンドレス</span>で出題／エディタで切替可）</div>
+          </button>
+          <button id="btn-mode-weakness" class="mode-btn weak-btn">
+            <div class="mode-title">
+              <span>🩹 弱点克服モード</span>
+              <span id="badge-weak-count" class="count-badge mono">0問</span>
+            </div>
+            <div class="mode-desc">過去の間違い＆カンニング依存問題から集中出題！自力正解で弱点から解消。</div>
+          </button>
+        </div>
+
+        <div class="title-actions-row">
+          <button id="btn-open-editor" class="editor-open-btn">📝 自作問題・テスト対策 (<span id="editor-btn-count" class="mono">0</span>問)</button>
+          <button id="btn-title-sound" class="sound-pill-btn">🔊 音ON（無音の恐怖・推奨）</button>
+        </div>
+
+        <div id="title-inline-msg" class="inline-msg"></div>
+        <div class="ctrl-hint-line">
+          👈 左手：<kbd>Space</kbd>/<kbd>Shift</kbd>/<kbd>Z</kbd>長押しで解くフリ ／ 👉 右手：<kbd>1-4</kbd>/<kbd>J K L ;</kbd>/<kbd>矢印</kbd>/タップで4択解答
+        </div>
+
+        <div class="fiction-note">
+          ※本ゲームはフィクションのステルスアクション＆暗記学習ゲームです。自力で解くほど高得点・低リスクになる設計です。
+        </div>
+        <div class="footer-links">
+          <button id="btn-open-guide" class="text-link-btn" type="button">📖 遊び方・先生の攻略ガイド</button>
+          <button id="btn-open-privacy" class="text-link-btn" type="button">🛡️ プライバシーポリシー・免責事項</button>
+        </div>
+
+        <!-- ▼ 広告コード貼り付け枠（タイトル画面下部：プレイ中は非表示） ▼ -->
+        <div id="ad-slot-title" class="ad-slot">
+          <!-- ここに忍者AdMaxやGoogle AdSenseのバナー広告タグを貼り付けてください -->
+        </div>
+        <!-- ▲ 広告コード貼り付け枠ここまで ▲ -->
+      </div>
+    </div>
+
+    <!-- 遊び方・先生の攻略ガイドモーダル -->
+    <div id="guide-modal" class="modal-backdrop hidden">
+      <div class="modal-card" style="border-color:#38bdf8; max-width:740px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h2 style="margin:0; font-size:18px; color:#7dd3fc;">📖 遊び方・先生の攻略ガイド</h2>
+          <button id="btn-close-guide" class="secondary-btn" style="padding:5px 12px; font-size:12px;">✕ 閉じる</button>
+        </div>
+        <div class="doc-body">
+          <h3>🎯 基本ルール：自力即答 vs 覗き見の駆け引き</h3>
+          <ul>
+            <li><b>自力即答ボーナス</b>：覗き見ゲージが33%未満の状態で正解すると、高得点＆罪悪感0％で推定偏差値が大きく上昇します。</li>
+            <li><b>覗き見（ピント合わせ）</b>：分からない問題はカンニング体勢を維持するとゲージが溜まり、33%で誤答1択除外 → 66%で2択除外 → 100%で正解に「◎ 秀才の解答」が表示されます。</li>
+            <li><b>JUST POKER FACE!!</b>：先生が視線を向ける直前（0.45秒以内）に「解くフリ」を決めると、3.5秒間の<b>超集中フィーバー（正解◎即丸見え＆得点2倍）</b>が発動します。</li>
+          </ul>
+          <h3>👀 先生の9パターン行動AIと対策</h3>
+          <ul>
+            <li><b>「無音の恐怖」を聞き逃すな</b>：時計の秒針や筆記音がピタッと止まったら危険の合図。即座に左手で隠れる準備を！</li>
+            <li><b>フェイント＆無害ダミー</b>：肩ピクッ、チョーク落とし、ただの風、廊下を通る猫・部活生・用務員には隠れなくても安全です（ビルド「フェイント見切り眼鏡」で判別可能）。</li>
+            <li><b>右引き戸＆左カーテン＆上枠＆窓反射</b>：正面の黒板だけでなく、右の引き戸（連続開け閉め／5cm隙間）、左のカーテン、窓ガラスの反射、天井上枠の気配に注意してください。</li>
+            <li><b>巡回＆居座り</b>：机に黒い影が落ちたら先生が接近中。目の前に居座って「うたた寝（Zzz）」している間は目を光らせていないためチャンスですが、直後の急な目覚めや帰り際の急Uターンに警戒しましょう。</li>
+          </ul>
+          <h3>📝 自作テスト対策モードの活用法</h3>
+          <ul>
+            <li>タイトル画面の「自作問題・テスト対策」から、自分の定期テスト範囲や英単語・歴史年号を登録できます。</li>
+            <li>CSVタブの「AIで問題を作る用プロンプトをコピー」を使えば、ノートやプリントの内容から一瞬で4択問題集を作成して取り込めます。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- プライバシーポリシー・免責事項モーダル -->
+    <div id="privacy-modal" class="modal-backdrop hidden">
+      <div class="modal-card" style="border-color:#94a3b8; max-width:740px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h2 style="margin:0; font-size:18px; color:#e2e8f0;">🛡️ プライバシーポリシー・免責事項</h2>
+          <button id="btn-close-privacy" class="secondary-btn" style="padding:5px 12px; font-size:12px;">✕ 閉じる</button>
+        </div>
+        <div class="doc-body">
+          <h3>1. データの保存（localStorageの利用）について</h3>
+          <p>本ゲームでは、ハイスコア・推定偏差値・自作問題データ・弱点リストを保存するために、お使いのブラウザの「localStorage」機能を使用します。これらのデータはお客様の端末内にのみ保存され、開発者のサーバーへ送信されることはありません。</p>
+          <h3>2. アクセス解析ツールについて</h3>
+          <p>本サイトでは、サービス改善のために Google アナリティクス（Google Analytics 4）等のアクセス解析ツールを利用する場合があります。これらのツールはトラフィックデータの収集のために Cookie を使用していますが、個人を特定するものではありません。Cookie はブラウザの設定により無効にすることができます。</p>
+          <h3>3. 第三者配信の広告サービスについて</h3>
+          <p>本サイトでは、運営費用の確保のため第三者配信の広告サービス（Google AdSense、忍者AdMax等）を利用する場合があります。広告配信事業者は、ユーザーの興味に応じた広告を表示するために Cookie を使用することがあります。パーソナライズ広告は各広告事業者の設定ページより無効にできます。</p>
+          <h3>4. 免責事項・フィクション注記</h3>
+          <p>本ゲームはエンターテインメントおよび学習補助を目的としたフィクション作品であり、実際の試験における不正行為を推奨・助長するものではありません。本ゲーム内の問題・解説の正確性には万全を期しておりますが、利用によって生じたいかなる損害についても開発者は責任を負いかねます。</p>
+          <h3>5. 著作権・お問い合わせ</h3>
+          <p>本ゲームのプログラム・デザイン・テキストの著作権は制作者に帰属します。ご意見・不具合報告・お問い合わせは、公開ページのプロフィールまたは連絡先（公開時に記載）までご連絡ください。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 自作問題エディタ＆インポートモーダル -->
+    <div id="editor-modal" class="modal-backdrop hidden">
+      <div class="modal-card" style="border-color:#34d399; max-width:800px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h2 style="margin:0; font-size:18px; color:#a7f3d0;">📝 自作問題エディタ＆テスト対策管理</h2>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label style="font-size:11px; font-weight:800; color:#cbd5e1;">
+              自作モード形式:
+              <select id="sel-custom-style" class="form-select" style="width:auto; display:inline-block; padding:3px 6px; font-size:11px;">
+                <option value="ENDLESS">エンドレス</option>
+                <option value="TIMED">55秒テスト</option>
+              </select>
+            </label>
+            <button id="btn-close-editor" class="secondary-btn" style="padding:5px 12px; font-size:12px;">✕ 閉じる</button>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="tab-add">➕ 問題追加＆一覧</button>
+          <button class="tab-btn" data-tab="tab-csv">📋 一括コピペ取り込み (CSV)</button>
+          <button class="tab-btn" data-tab="tab-json">💾 共有・バックアップ (JSON)</button>
+        </div>
+
+        <div id="editor-msg" class="inline-msg"></div>
+
+        <!-- タブ1：問題追加＆一覧 -->
+        <div id="tab-add" class="editor-panel">
+          <div class="form-grid">
+            <div class="form-field">
+              <label>科目タグ</label>
+              <input id="ed-subj" class="form-input" type="text" placeholder="例: 英語 / 生物 / 日本史" value="自作問題" />
+            </div>
+            <div class="form-field">
+              <label>難易度 (Lv.1〜3)</label>
+              <select id="ed-lv" class="form-select">
+                <option value="1">Lv.1 基礎</option>
+                <option value="2" selected>Lv.2 標準</option>
+                <option value="3">Lv.3 発展</option>
+              </select>
+            </div>
+            <div class="form-field full">
+              <label>問題文</label>
+              <input id="ed-q" class="form-input" type="text" placeholder="例: 光合成が行われる植物細胞の細胞小器官は？" />
+            </div>
+            <div class="form-field"><label>選択肢 A</label><input id="ed-c0" class="form-input" type="text" placeholder="選択肢A" /></div>
+            <div class="form-field"><label>選択肢 B</label><input id="ed-c1" class="form-input" type="text" placeholder="選択肢B" /></div>
+            <div class="form-field"><label>選択肢 C</label><input id="ed-c2" class="form-input" type="text" placeholder="選択肢C" /></div>
+            <div class="form-field"><label>選択肢 D</label><input id="ed-c3" class="form-input" type="text" placeholder="選択肢D" /></div>
+            <div class="form-field">
+              <label>正解</label>
+              <select id="ed-ans" class="form-select">
+                <option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>ワンポイント解説（任意）</label>
+              <input id="ed-tip" class="form-input" type="text" placeholder="復習シートに表示されます" />
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <button id="btn-add-q" class="btn-mini success" style="padding:7px 16px; font-size:12.5px;">➕ この問題を追加</button>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span id="ed-list-count" style="font-size:11.5px; color:#94a3b8; font-weight:800;">登録済み: 0問</span>
+              <button id="btn-clear-all-q" class="btn-mini danger">🗑️ 全削除</button>
+            </div>
+          </div>
+          <div id="custom-q-list" class="custom-list"></div>
+        </div>
+
+        <!-- タブ2：CSV一括コピペ取り込み -->
+        <div id="tab-csv" class="editor-panel hidden">
+          <div style="font-size:11px; color:#cbd5e1; margin-bottom:6px; line-height:1.45;">
+            1行1問のCSV形式で貼り付けてください：<br/>
+            <code style="color:#fde047;">問題文,選択肢A,選択肢B,選択肢C,選択肢D,正解(1-4またはA-D),解説(任意),科目(任意),難易度(1-3任意)</code>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <button id="btn-copy-ai-prompt" class="btn-mini">📋 AIで問題を作る用プロンプトをコピー</button>
+            <button id="btn-paste-sample" class="btn-mini amber">🧪 サンプル問題（5問）を貼る</button>
+          </div>
+          <textarea id="csv-textarea" class="form-textarea" placeholder="ここにCSVテキストを貼り付け..."></textarea>
+          <div style="margin-top:8px; text-align:right;">
+            <button id="btn-import-csv" class="btn-mini success" style="padding:7px 18px; font-size:12.5px;">📥 一括インポート実行</button>
+          </div>
+        </div>
+
+        <!-- タブ3：JSON共有・バックアップ -->
+        <div id="tab-json" class="editor-panel hidden">
+          <p style="font-size:12px; color:#cbd5e1; margin-top:0;">
+            作成した自作問題集を <code>.json</code> ファイルとして保存したり、友達からもらった問題集ファイルを読み込めます。
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button id="btn-export-json" class="btn-mini success" style="padding:8px 16px; font-size:12.5px;">⬇️ JSONファイルとして保存</button>
+            <label class="btn-mini" style="padding:8px 16px; font-size:12.5px; cursor:pointer;">
+              ⬆️ JSONファイルを読み込む
+              <input id="input-import-json" type="file" accept=".json,application/json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 休み時間：準備ビルド選択モーダル -->
+    <div id="break-screen" class="modal-backdrop hidden">
+      <div class="modal-card" style="border-color:#38bdf8;">
+        <div class="tag-pill" style="display:inline-block; background:#0284c7; margin-bottom:6px;">☕ 休み時間（ビルド強化）</div>
+        <h2 id="break-title" style="margin:0 0 4px; font-size:21px; color:#fde047;">クリア！</h2>
+        <p id="break-next-info" style="margin:0 0 8px; font-size:12.5px; color:#cbd5e1; font-weight:700;">次の試験に向けて準備ビルドを1つ選べ！</p>
+        <div id="build-cards" class="build-grid"></div>
+      </div>
+    </div>
+
+    <!-- リザルト画面（＋復習シートタブ付き） -->
+    <div id="result-screen" class="modal-backdrop hidden">
+      <div class="modal-card" style="max-width:720px; border-color:#64748b;">
+        <div style="display:flex; justify-content:center; gap:8px; margin-bottom:4px;">
+          <div id="res-reason" class="tag-pill" style="font-size:12px;">結果</div>
+          <div id="res-new-record" class="tag-pill hidden" style="background:#eab308; color:#0f172a; font-size:12px;">🎉 NEW RECORD!!</div>
+        </div>
+        <div id="res-guilt-title" style="font-size:17px; font-weight:900; color:#fde047; margin-bottom:6px;">称号</div>
+
+        <div class="tab-bar" style="margin-bottom:8px;">
+          <button id="res-tab-summary-btn" class="tab-btn active">📊 成績サマリー</button>
+          <button id="res-tab-review-btn" class="tab-btn">📖 復習シート (<span id="res-review-count" class="mono">0</span>問)</button>
+        </div>
+
+        <!-- 成績サマリーパネル -->
+        <div id="res-panel-summary">
+          <div style="display:flex; align-items:center; justify-content:center; gap:20px; margin:4px 0;">
+            <div>
+              <div id="res-score-label" style="font-size:11px; color:#94a3b8; font-weight:700;">最終得点</div>
+              <div id="res-score" class="mono" style="font-size:34px; font-weight:900; color:#fde047;">0点</div>
+            </div>
+            <div style="width:1px; height:40px; background:#334155;"></div>
+            <div>
+              <div id="res-rank-label" style="font-size:11px; color:#94a3b8; font-weight:700;">評価ランク</div>
+              <div id="res-rank" class="mono" style="font-size:28px; font-weight:900; color:#38bdf8;">S</div>
+            </div>
+            <div style="width:1px; height:40px; background:#334155;"></div>
+            <div>
+              <div style="font-size:11px; color:#94a3b8; font-weight:700;">推定偏差値</div>
+              <div id="res-rating" class="mono" style="font-size:22px; font-weight:900; color:#7dd3fc;">50.0</div>
+            </div>
+          </div>
+
+          <div class="res-stats">
+            <div><div style="color:#94a3b8;">自力 vs 盗見</div><div id="res-self-cheat" class="mono" style="font-size:13px; font-weight:900; color:#34d399;">0 / 0</div></div>
+            <div><div style="color:#94a3b8;">最大心拍数</div><div id="res-max-bpm" class="mono" style="font-size:14px; font-weight:900; color:#fb7185;">72 BPM</div></div>
+            <div><div style="color:#94a3b8;">罪悪感</div><div id="res-guilt-pct" class="mono" style="font-size:14px; font-weight:900; color:#c084fc;">0%</div></div>
+            <div><div style="color:#94a3b8;">JUST真面目</div><div id="res-just-count" class="mono" style="font-size:14px; font-weight:900; color:#fde047;">0回</div></div>
+          </div>
+        </div>
+
+        <!-- 復習シートパネル -->
+        <div id="res-panel-review" class="hidden">
+          <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:4px;">
+            今回のテストで「❌ 間違えた問題」「👀 カンニングに頼った問題」の正解と解説です（自動で弱点リストにも登録されます）。
+          </div>
+          <div id="res-review-list" class="review-list"></div>
+        </div>
+
+        <div style="display:flex; gap:10px; justify-content:center; margin-top:10px;">
+          <button id="btn-retry" class="primary-btn">もう一度挑む</button>
+          <button id="btn-to-title" class="secondary-btn">タイトルへ戻る</button>
+        </div>
+
+        <div class="share-row">
+          <button id="btn-share-x" class="share-x-btn" type="button">𝕏 (Twitter) で結果をシェア</button>
+          <button id="btn-share-copy" class="share-copy-btn" type="button">📋 結果をコピー</button>
+        </div>
+        <div id="res-share-msg" class="inline-msg"></div>
+
+        <!-- ▼ 広告コード貼り付け枠（リザルト画面下部：プレイ中は非表示） ▼ -->
+        <div id="ad-slot-result" class="ad-slot">
+          <!-- ここに忍者AdMaxやGoogle AdSenseのバナー広告タグを貼り付けてください -->
+        </div>
+        <!-- ▲ 広告コード貼り付け枠ここまで ▲ -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * Web Audio API サウンドマネージャー（完全オフライン・全合成サウンド）
+     * =========================================================================
+     */
+    class SoundManager {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.tinnitusOsc = null; this.tinnitusGain = null;
+        this.droneOsc1 = null; this.droneOsc2 = null; this.droneGain = null;
+      }
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        } catch (e) {}
+      }
+      setMuted(m) {
+        this.muted = m;
+        if (!this.muted) this.init();
+        else { this.setTinnitus(false); this.setPatrolDrone(false); }
+        return this.muted;
+      }
+      toggleMute() { return this.setMuted(!this.muted); }
+
+      setTinnitus(active) {
+        if (this.muted || !this.ctx || !active) {
+          if (this.tinnitusGain && this.ctx) {
+            try { this.tinnitusGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.05); } catch (e) {}
+          }
+          return;
+        }
+        try {
+          if (!this.tinnitusOsc) {
+            this.tinnitusOsc = this.ctx.createOscillator();
+            this.tinnitusGain = this.ctx.createGain();
+            this.tinnitusOsc.type = 'sine';
+            this.tinnitusOsc.frequency.setValueAtTime(4150, this.ctx.currentTime);
+            this.tinnitusGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+            this.tinnitusOsc.connect(this.tinnitusGain);
+            this.tinnitusGain.connect(this.ctx.destination);
+            this.tinnitusOsc.start();
+          }
+          this.tinnitusGain.gain.setTargetAtTime(0.015, this.ctx.currentTime, 0.07);
+        } catch (e) {}
+      }
+
+      setPatrolDrone(active) {
+        if (this.muted || !this.ctx || !active) {
+          if (this.droneGain && this.ctx) {
+            try { this.droneGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.12); } catch (e) {}
+          }
+          return;
+        }
+        try {
+          if (!this.droneOsc1) {
+            this.droneOsc1 = this.ctx.createOscillator();
+            this.droneOsc2 = this.ctx.createOscillator();
+            this.droneGain = this.ctx.createGain();
+            this.droneOsc1.type = 'sawtooth';
+            this.droneOsc2.type = 'triangle';
+            this.droneOsc1.frequency.setValueAtTime(52, this.ctx.currentTime);
+            this.droneOsc2.frequency.setValueAtTime(55.4, this.ctx.currentTime);
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(155, this.ctx.currentTime);
+            this.droneGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+            this.droneOsc1.connect(filter);
+            this.droneOsc2.connect(filter);
+            filter.connect(this.droneGain);
+            this.droneGain.connect(this.ctx.destination);
+            this.droneOsc1.start();
+            this.droneOsc2.start();
+          }
+          this.droneGain.gain.setTargetAtTime(0.095, this.ctx.currentTime, 0.16);
+        } catch (e) {}
+      }
+
+      playTone(freq, duration, type = 'sine', volume = 0.14, slideTo = null, delay = 0, pan = 0) {
+        if (this.muted || !this.ctx) return;
+        try {
+          const t0 = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t0);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + duration);
+          gain.gain.setValueAtTime(volume, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+          osc.connect(gain);
+          if (pan !== 0 && typeof this.ctx.createStereoPanner === 'function') {
+            const panner = this.ctx.createStereoPanner();
+            panner.pan.setValueAtTime(Math.max(-1, Math.min(1, pan)), t0);
+            gain.connect(panner);
+            panner.connect(this.ctx.destination);
+          } else {
+            gain.connect(this.ctx.destination);
+          }
+          osc.start(t0);
+          osc.stop(t0 + duration);
+        } catch (e) {}
+      }
+
+      playHeartbeat(intensity = 0.5) {
+        if (this.muted || !this.ctx) return;
+        const vol = 0.08 + intensity * 0.24;
+        this.playTone(68, 0.11, 'sine', vol, 36, 0);
+        this.playTone(54, 0.14, 'sine', vol * 0.72, 28, 0.13);
+      }
+      playClockTick(isTock = false) { this.playTone(isTock ? 1400 : 1820, 0.022, 'triangle', 0.03, isTock ? 880 : 1180); }
+      playAmbientScratch() { this.playTone(1100 + Math.random() * 650, 0.024, 'triangle', 0.02, 700); }
+      playListeningSyllable() {
+        const notes = [290, 330, 370, 415, 350, 310];
+        const f = notes[Math.floor(Math.random() * notes.length)];
+        this.playTone(f, 0.12, 'triangle', 0.065, f * (0.9 + Math.random() * 0.2));
+      }
+      playFootstep(approach = 0.2, pan = 0) { this.playTone(138 + approach * 45, 0.07, 'triangle', 0.06 + approach * 0.2, 50, 0, pan); }
+      playShoeSqueak(pan = 0) { this.playTone(1850, 0.11, 'sawtooth', 0.12, 2600, 0, pan); }
+      playGoldenEyeGlint() { this.playTone(1900, 0.42, 'sine', 0.15, 3100); this.playTone(2850, 0.36, 'triangle', 0.08, 3700, 0.03); }
+      playDoorSlide(pan = 0.8) { this.playTone(220, 0.18, 'sawtooth', 0.08, 120, 0, pan); this.playTone(340, 0.12, 'triangle', 0.06, 180, 0.04, pan); }
+      playCurtainRustle(pan = -0.8) { this.playTone(420, 0.14, 'triangle', 0.07, 260, 0, pan); }
+      playChairSit() { this.playTone(110, 0.18, 'triangle', 0.18, 45, 0, 0.45); }
+      playChalkStop() { this.playTone(2200, 0.04, 'square', 0.06, 980); }
+      playChalkDrop() { this.playTone(1400, 0.06, 'triangle', 0.09, 600); this.playTone(900, 0.05, 'triangle', 0.06, 400, 0.08); }
+      playPencilScratch() { this.playTone(920 + Math.random() * 480, 0.026, 'triangle', 0.028, 600); }
+      playEraserRub() { for (let i = 0; i < 4; i++) this.playTone(260 + (i % 2) * 140, 0.07, 'sawtooth', 0.08, 180, i * 0.12); }
+      playPaper() { this.playTone(320, 0.05, 'triangle', 0.08, 520); }
+      playPageFlip() { this.playTone(280, 0.14, 'triangle', 0.12, 680); this.playTone(523.25, 0.12, 'sine', 0.12, 1046.5, 0.08); }
+      playCorrect(isSelf) { this.playTone(isSelf ? 659.25 : 523.25, 0.09, 'triangle', 0.13); this.playTone(isSelf ? 987.77 : 783.99, 0.14, 'sine', 0.14, null, 0.06); }
+      playPeekMilestone() { this.playTone(880, 0.05, 'sine', 0.07, 1180); }
+      playDanger() { this.playTone(880, 0.08, 'sawtooth', 0.11, 700); this.playTone(1120, 0.11, 'square', 0.08, 880, 0.05); }
+      playJustShing() {
+        this.playTone(523.25, 0.12, 'sawtooth', 0.11, 1046.5);
+        this.playTone(783.99, 0.24, 'triangle', 0.15, 1567.98, 0.03);
+        this.playTone(1318.5, 0.34, 'sine', 0.16, 2093.0, 0.07);
+      }
+      playGoodChime() { this.playTone(659.25, 0.12, 'triangle', 0.12); this.playTone(987.77, 0.18, 'sine', 0.11, null, 0.05); }
+      playBustedImpact() { this.playTone(130, 0.55, 'sawtooth', 0.28, 32); this.playTone(95, 0.65, 'square', 0.22, 24, 0.02); }
+      playBell() { this.playTone(523.25, 0.28, 'sine', 0.15); this.playTone(659.25, 0.38, 'sine', 0.15, null, 0.22); }
+    }
+    const sfx = new SoundManager();
+
+    /**
+     * =========================================================================
+     * 高校生向け4択問題データベース（Lv.1〜Lv.3・全72問＋ワンポイント解説）
+     * =========================================================================
+     */
+    const QUESTION_BANK = {
+      // 1限：国語（現代文・古文 24問：Lv.1×8, Lv.2×8, Lv.3×8）
+      kokugo: [
+        // Lv.1 (基礎)
+        { id: 'k1', subject: '現代文', level: 1, q: '中島敦『山月記』で、主人公の李徴が変身してしまった動物は？', choices: ['虎', '狼', '龍', '鷹'], ans: 0, tip: '臆病な自尊心と尊大な羞恥心から虎になったと語ります。' },
+        { id: 'k2', subject: '現代文', level: 1, q: '芥川龍之介『羅生門』で、下人が楼上で出会った人物は？', choices: ['老婆', '盗賊', '僧侶', '武士'], ans: 0, tip: '死人の髪を抜いていた老婆の話を聞き、下人は悪に踏み出します。' },
+        { id: 'k3', subject: '現代文', level: 1, q: '夏目漱石『こころ』で、「先生」が「私」に宛てて残したものは？', choices: ['遺書', '日記', '紀行文', '和歌集'], ans: 0, tip: '小説の後半「先生と遺書」で過去の罪（Kの自殺）が明かされます。' },
+        { id: 'k4', subject: '現代文', level: 1, q: '四字熟語「言行〇〇」：言葉と行動が一致していること。', choices: ['一致', '不離', '統一', '合致'], ans: 0, tip: '言行一致（げんこういっち）。口に出したことと行いが同じこと。' },
+        { id: 'k5', subject: '古文', level: 1, q: '重要古語「をかし」の現代語訳として最も適切なものは？', choices: ['趣深い・美しい', '悲しい・辛い', '恐ろしい', '退屈だ'], ans: 0, tip: '『枕草子』の中心的美的理念。知的な明るさや美しさを表します。' },
+        { id: 'k6', subject: '古文', level: 1, q: '重要古語「あはれなり」の基本的な意味は？', choices: ['しみじみと趣深い', '大変うるさい', 'とても冷たい', '腹立たしい'], ans: 0, tip: '『源氏物語』の中心的理念。心が深く動かされるさまを表します。' },
+        { id: 'k7', subject: '古文', level: 1, q: '助動詞「ず」の文法的意味はどれ？', choices: ['打消', '過去', '完了', '推量'], ans: 0, tip: '「ず・ず・ず・ぬ・ね・○」と活用する打消の助動詞です。' },
+        { id: 'k8', subject: '古文', level: 1, q: '随筆『枕草子』の作者は誰？', choices: ['清少納言', '紫式部', '吉田兼好', '鴨長明'], ans: 0, tip: '「春はあけぼの」で有名な平安時代の随筆です。' },
+        // Lv.2 (標準)
+        { id: 'k9', subject: '現代文', level: 2, q: '『山月記』で李徴が語る「臆病な〇〇と尊大な羞恥心」は？', choices: ['自尊心', '猜疑心', '好奇心', '警戒心'], ans: 0, tip: '高校現代文の超頻出フレーズです。' },
+        { id: 'k10', subject: '現代文', level: 2, q: '森鷗外『舞姫』の主人公・太田豊太郎が留学していた国は？', choices: ['ドイツ', 'イギリス', 'フランス', 'アメリカ'], ans: 0, tip: 'ベルリンで踊り子エリスと出会い、立身出世と愛の間で葛藤します。' },
+        { id: 'k11', subject: '現代文', level: 2, q: '漢字「推敲（すいこう）」の意味として最も適切なものは？', choices: ['文章を練り直すこと', '遠くを見渡すこと', '秘密を守ること', '仲間を助けること'], ans: 0, tip: '「推す」か「敲く」か迷った賈島の故事に由来します。' },
+        { id: 'k12', subject: '現代文', level: 2, q: '漢字「逡巡（しゅんじゅん）」の正しい意味はどれ？', choices: ['ためらうこと', '急いで走ること', '深く喜ぶこと', '激しく怒ること'], ans: 0, tip: '決断できずにぐずぐずためらうことを指します。' },
+        { id: 'k13', subject: '古文', level: 2, q: '重要古語「おどろく」の古文での主な意味は？', choices: ['目を覚ます・ハッと気づく', '大声で泣く', '逃げ出す', '笑い転げる'], ans: 0, tip: '現代語の「びっくりする」だけでなく「目が覚める」が頻出です。' },
+        { id: 'k14', subject: '古文', level: 2, q: '重要古語「つれづれなり」の現代語訳は？', choices: ['手持ち無沙汰だ', '慌ただしい', '華やかだ', '力強い'], ans: 0, tip: '『徒然草』の冒頭「つれづれなるままに」で有名です。' },
+        { id: 'k15', subject: '古文', level: 2, q: '助動詞「けり」の主な文法的意味の組み合わせは？', choices: ['過去・詠嘆', '打消・推量', '受身・尊敬', '願望・命令'], ans: 0, tip: '伝聞過去（〜たそうだ）と詠嘆（〜だなあ）の2つが基本です。' },
+        { id: 'k16', subject: '古文', level: 2, q: '助動詞「る・らる」の4つの意味は「受身・尊敬・自発」とあと1つは？', choices: ['可能', '打消', '過去', '比況'], ans: 0, tip: '「うけ・そん・じ・か（受身・尊敬・自発・可能）」と覚えます。' },
+        // Lv.3 (発展)
+        { id: 'k17', subject: '現代文', level: 3, q: '評論文の重要語「二項対立」の説明として最も適切なものは？', choices: ['2つの概念を対比させて捉える枠組み', '2つの意見を折衷すること', '同じ言葉を2回繰り返す修辞法', '因果関係が逆転する現象'], ans: 0, tip: '「自然 vs 文化」「主体 vs 客体」など評論文読解の鍵です。' },
+        { id: 'k18', subject: '現代文', level: 3, q: '評論文の重要語「アウフヘーベン（止揚）」の意味は？', choices: ['対立する要素を統合し高次元へ高めること', '既存の価値観を完全に破壊すること', '客観的事実を主観で解釈すること', '議論を先送りにして保留すること'], ans: 0, tip: 'ヘーゲル弁証法における重要な概念です。' },
+        { id: 'k19', subject: '現代文', level: 3, q: '漢字「人口に膾炙（かいしゃ）する」の意味は？', choices: ['世間に広く知れ渡ること', '人口が急激に増加すること', '厳しい批判を受けること', '歴史から忘れ去られること'], ans: 0, tip: '「膾（なます）」と「炙（あぶりにく）」のように多くの人に好まれることから。' },
+        { id: 'k20', subject: '現代文', level: 3, q: '「慇懃無礼（いんぎんぶれい）」の意味として正しいものは？', choices: ['丁寧すぎてかえって失礼なこと', '無愛想だが誠実なこと', '礼儀を全く知らないこと', '目上の人に過剰に媚びること'], ans: 0, tip: '表面は丁寧でも内心に相手を見下す態度がある様子です。' },
+        { id: 'k21', subject: '古文', level: 3, q: '重要古語「なまめかし」の本来の意味として正しいものは？', choices: ['上品で優雅だ', '色っぽく妖艶だ', '未熟で頼りない', '恐ろしく不気味だ'], ans: 0, tip: '現代語と意味が大きく異なる古今異義語の代表格です。' },
+        { id: 'k22', subject: '古文', level: 3, q: '重要古語「ありがたし」の本来の意味は？', choices: ['めったにない・珍しい', 'とても感謝している', '絶対に不可能だ', '大変もったいない'], ans: 0, tip: '「有り＋難し」＝存在しにくい、転じて「めったにない」です。' },
+        { id: 'k23', subject: '古文', level: 3, q: '係り結びの法則で、係助詞「こそ」に対する結びの活用形は？', choices: ['已然形', '連体形', '終止形', '未然形'], ans: 0, tip: 'ぞ・なむ・や・かは連体形、こそは已然形で結びます。' },
+        { id: 'k24', subject: '古文', level: 3, q: '助動詞「ましかば〜まし」の構文が表す意味は？', choices: ['反実仮想（もし〜なら…だろうに）', '強い意志（絶対に〜しよう）', '当然の義務（〜すべきだ）', '過去の伝聞（〜たそうだ）'], ans: 0, tip: '英語の仮定法と同じく、事実に反する仮定を表します。' }
+      ],
+
+      // 2限：英語（24問：Lv.1×8, Lv.2×8, Lv.3×8）
+      english: [
+        // Lv.1 (基礎)
+        { id: 'e1', subject: '英語', level: 1, q: 'She has (   ) in Tokyo for five years.（現在完了・継続）', choices: ['lived', 'living', 'live', 'lives'], ans: 0, tip: 'have/has + 過去分詞 で現在完了形を作ります。' },
+        { id: 'e2', subject: '英語', level: 1, q: 'This song is (   ) by many students.（受動態）', choices: ['loved', 'loving', 'love', 'to love'], ans: 0, tip: 'be動詞 + 過去分詞 で「〜される」の受動態になります。' },
+        { id: 'e3', subject: '英語', level: 1, q: '英単語「environment」の意味として正しいものは？', choices: ['環境', '発明', '実験', '政府'], ans: 0, tip: 'natural environment（自然環境）など頻出単語です。' },
+        { id: 'e4', subject: '英語', level: 1, q: 'イディオム「take care of 〜」と同じ意味の表現は？', choices: ['look after', 'look for', 'put off', 'give up'], ans: 0, tip: 'どちらも「〜の世話をする」という意味です。' },
+        { id: 'e5', subject: '英語', level: 1, q: 'It is important (   ) us to study English.（不定詞の意味上の主語）', choices: ['for', 'of', 'to', 'with'], ans: 0, tip: '人の性質以外の形容詞(important等)では for + 人 を使います。' },
+        { id: 'e6', subject: '英語', level: 1, q: 'The book (   ) I bought yesterday was interesting.（関係代名詞）', choices: ['which', 'who', 'where', 'what'], ans: 0, tip: '先行詞が「物(The book)」なので which（またはthat）を使います。' },
+        { id: 'e7', subject: '英語', level: 1, q: '英単語「opportunity」の意味はどれ？', choices: ['機会・チャンス', '反対・対立', '意見・見解', '責任・義務'], ans: 0, tip: 'chance とほぼ同じ意味の重要語です。' },
+        { id: 'e8', subject: '英語', level: 1, q: 'You had better (   ) home before it gets dark.（had betterの後ろ）', choices: ['go', 'to go', 'going', 'went'], ans: 0, tip: 'had better の後ろは必ず「動詞の原形」が来ます。' },
+        // Lv.2 (標準)
+        { id: 'e9', subject: '英語', level: 2, q: 'If I (   ) a bird, I could fly to you.（仮定法過去）', choices: ['were', 'am', 'will be', 'have been'], ans: 0, tip: '仮定法過去のbe動詞は主語に関わらず were を使うのが原則です。' },
+        { id: 'e10', subject: '英語', level: 2, q: 'I look forward to (   ) you again soon.（動名詞）', choices: ['seeing', 'see', 'saw', 'seen'], ans: 0, tip: 'look forward to の to は前置詞なので後ろは動名詞(-ing)です。' },
+        { id: 'e11', subject: '英語', level: 2, q: 'He stopped (   ) because it was bad for his health.（〜するのをやめる）', choices: ['smoking', 'to smoke', 'smoke', 'smoked'], ans: 0, tip: 'stop -ing は「〜するのをやめる」、stop to V は「〜するために立ち止まる」。' },
+        { id: 'e12', subject: '英語', level: 2, q: '(   ) from the hill, the town looks very small.（分詞構文・受動）', choices: ['Seen', 'Seeing', 'To see', 'Saw'], ans: 0, tip: '主語 the town は「見られる」側なので過去分詞 Seen を使います。' },
+        { id: 'e13', subject: '英語', level: 2, q: 'イディオム「in spite of 〜」の意味は？', choices: ['〜にもかかわらず', '〜の代わりに', '〜のおかげで', '〜に加えて'], ans: 0, tip: 'despite 〜 と同じ意味の前置詞句です。' },
+        { id: 'e14', subject: '英語', level: 2, q: 'イディオム「put off」の意味はどれ？', choices: ['延期する', '諦める', '脱ぐ', '消す'], ans: 0, tip: 'postpone と同義の超頻出イディオムです。' },
+        { id: 'e15', subject: '英語', level: 2, q: '英単語「encourage」の主な意味は？', choices: ['励ます・勇気づける', '批判する', '禁止する', '無視する'], ans: 0, tip: 'en(〜にする) + courage(勇気) から成り立っています。' },
+        { id: 'e16', subject: '英語', level: 2, q: 'I had my watch (   ) yesterday.（使役動詞 have + O + 過去分詞）', choices: ['repaired', 'repair', 'repairing', 'to repair'], ans: 0, tip: '時計は「修理される」関係なので過去分詞 repaired を置きます。' },
+        // Lv.3 (発展)
+        { id: 'e17', subject: '英語', level: 3, q: 'It is high time you (   ) to bed.（仮定法・もう〜する時間だ）', choices: ['went', 'go', 'will go', 'have gone'], ans: 0, tip: 'It is high time + S + 過去形 で「もう〜してよい頃だ」を表します。' },
+        { id: 'e18', subject: '英語', level: 3, q: 'Not only (   ) English, but he also speaks French.（否定語先頭の倒置）', choices: ['does he speak', 'he speaks', 'speaks he', 'is he speak'], ans: 0, tip: 'Not only が文頭に出ると疑問文と同じ語順（倒置）になります。' },
+        { id: 'e19', subject: '英語', level: 3, q: 'No sooner had I arrived (   ) it began to rain.（〜するや否や）', choices: ['than', 'when', 'as', 'before'], ans: 0, tip: 'No sooner 〜 than ... はセットで覚える重要構文です。' },
+        { id: 'e20', subject: '英語', level: 3, q: '英単語「inevitable」の意味として最も適切なものは？', choices: ['避けられない・必然的な', '目に見えない', '無責任な', '信じられない'], ans: 0, tip: 'in(否定) + evitable(避けられる) ＝ 避けられない。' },
+        { id: 'e21', subject: '英語', level: 3, q: '英単語「ambiguous」の意味はどれ？', choices: ['あいまいな・多義的な', '野心的な', '寛大な', '厳格な'], ans: 0, tip: 'ambi(両方)から「どちらとも取れる＝あいまいな」となります。' },
+        { id: 'e22', subject: '英語', level: 3, q: 'The doctor insisted that he (   ) smoking immediately.（提案・要求のthat節）', choices: ['stop', 'stops', 'stopped', 'stopping'], ans: 0, tip: 'insist/suggest等の後ろのthat節では (should) + 動詞の原形 を使います。' },
+        { id: 'e23', subject: '英語', level: 3, q: 'He is the last person (   ) a lie.（決して〜しない人）', choices: ['to tell', 'telling', 'told', 'tell'], ans: 0, tip: 'the last person to V で「最もVしそうにない人＝決してVしない人」。' },
+        { id: 'e24', subject: '英語', level: 3, q: 'イディオム「take 〜 for granted」の意味は？', choices: ['〜を当然のことと思う', '〜を大切に保管する', '〜を誤解する', '〜を断念する'], ans: 0, tip: '共通テスト・難関大の超定番熟語です。' }
+      ],
+
+      // 3限：数学・理科・社会 総合（24問：Lv.1×8, Lv.2×8, Lv.3×8）
+      stem_soc: [
+        // Lv.1 (基礎)
+        { id: 's1', subject: '数学', level: 1, q: '三角比 sin 30° の値として正しいものは？', choices: ['1/2', '√3/2', '1/√2', '√3'], ans: 0, tip: '1 : 2 : √3 の直角三角形から sin 30° = 1/2 です。' },
+        { id: 's2', subject: '数学', level: 1, q: 'サイコロを1回振って、偶数の目が出る確率は？', choices: ['1/2', '1/3', '1/6', '2/3'], ans: 0, tip: '2, 4, 6 の3通り ÷ 全6通り = 1/2。' },
+        { id: 's3', subject: '数学', level: 1, q: '二次関数 y = (x - 2)² + 3 のグラフの頂点の座標は？', choices: ['(2, 3)', '(-2, 3)', '(2, -3)', '(-2, -3)'], ans: 0, tip: 'y = a(x - p)² + q の頂点は (p, q) です。' },
+        { id: 's4', subject: '物理', level: 1, q: '電気回路におけるオームの法則を表す公式は？', choices: ['V = RI', 'F = ma', 'v = fλ', 'K = 1/2mv²'], ans: 0, tip: '電圧 V = 抵抗 R × 電流 I です。' },
+        { id: 's5', subject: '化学', level: 1, q: '水溶液が「酸性」を示すときの pH の範囲は？', choices: ['pH < 7', 'pH = 7', 'pH > 7', 'pH = 14'], ans: 0, tip: 'pH=7が中性、7より小さいと酸性、大きいと塩基性です。' },
+        { id: 's6', subject: '化学', level: 1, q: '空気中で最も体積割合が大きい気体はどれ？', choices: ['窒素（約78%）', '酸素（約21%）', '二酸化炭素', 'アルゴン'], ans: 0, tip: '窒素約78%、酸素約21%、アルゴン約0.9%の順です。' },
+        { id: 's7', subject: '日本史', level: 1, q: '1192年（諸説あり）に鎌倉幕府を開き征夷大将軍となった人物は？', choices: ['源頼朝', '平清盛', '足利尊氏', '徳川家康'], ans: 0, tip: '武家政権である鎌倉幕府の初代将軍です。' },
+        { id: 's8', subject: '世界史', level: 1, q: '18世紀後半に蒸気機関の改良などから産業革命が始まった国は？', choices: ['イギリス', 'フランス', 'ドイツ', 'イタリア'], ans: 0, tip: '綿織物工業と蒸気機関の革新から始まりました。' },
+        // Lv.2 (標準)
+        { id: 's9', subject: '数学', level: 2, q: '二次方程式 ax² + bx + c = 0 の判別式 D はどれ？', choices: ['b² - 4ac', 'b² + 4ac', '4ac - b²', '2a - b'], ans: 0, tip: 'D > 0 なら実数解2個、D = 0 なら重解、D < 0 なら実数解なし。' },
+        { id: 's10', subject: '数学', level: 2, q: '関数 f(x) = x³ を x で微分した導関数 f\'(x) は？', choices: ['3x²', 'x²', '3x', 'x⁴/4'], ans: 0, tip: '(xⁿ)\' = n xⁿ⁻¹ の公式を使います。' },
+        { id: 's11', subject: '数学', level: 2, q: '2つのベクトル a, b が垂直（直交）のとき、内積 a・b は？', choices: ['0', '1', '-1', '|a||b|'], ans: 0, tip: 'cos 90° = 0 なので、垂直条件は「内積 = 0」です。' },
+        { id: 's12', subject: '物理', level: 2, q: 'ニュートンの運動方程式を表す正しい公式は？', choices: ['F = ma', 'V = RI', 'E = mc²', 'P = IV'], ans: 0, tip: '力 F = 質量 m × 加速度 a。力学の最重要公式です。' },
+        { id: 's13', subject: '化学', level: 2, q: '物質量 1 mol に含まれる粒子の個数（アボガドロ定数）は約いくつ？', choices: ['6.0 × 10²³', '3.0 × 10⁸', '9.8 × 10²', '1.6 × 10⁻¹⁹'], ans: 0, tip: '高校化学の基礎中の基礎定数です。' },
+        { id: 's14', subject: '化学', level: 2, q: '化学反応で物質が「電子を失う」変化を何という？', choices: ['酸化', '還元', '中和', '昇華'], ans: 0, tip: '電子を失うのが酸化、電子を受け取るのが還元です。' },
+        { id: 's15', subject: '日本史', level: 2, q: '1867年に徳川慶喜が政権を朝廷に返上した出来事は？', choices: ['大政奉還', '廃藩置県', '版籍奉還', '王政復古'], ans: 0, tip: '京都の二条城で行われ、江戸幕府が終焉を迎えました。' },
+        { id: 's16', subject: '世界史', level: 2, q: '1789年のフランス革命で民衆が襲撃したパリの監獄は？', choices: ['バスティーユ牢獄', 'ロンドン塔', 'アルカトラズ', 'コロッセオ'], ans: 0, tip: '7月14日はフランスの革命記念日となっています。' },
+        // Lv.3 (発展)
+        { id: 's17', subject: '数学', level: 3, q: '対数 log₂ 8 + log₂ 4 の計算結果として正しいものは？', choices: ['5', '6', '12', '32'], ans: 0, tip: 'log₂ 8 = 3、log₂ 4 = 2 なので 3 + 2 = 5 です。' },
+        { id: 's18', subject: '数学', level: 3, q: '定積分 ∫₀¹ 3x² dx の値はいくつ？', choices: ['1', '3', '1/3', '0'], ans: 0, tip: '[x³]₀¹ = 1³ - 0³ = 1 となります。' },
+        { id: 's19', subject: '数学', level: 3, q: '初項 3、公比 2 の等比数列の第5項はいくつ？', choices: ['48', '24', '96', '32'], ans: 0, tip: 'aₙ = 3 × 2ⁿ⁻¹ より、a₅ = 3 × 2⁴ = 3 × 16 = 48。' },
+        { id: 's20', subject: '物理', level: 3, q: 'ばね定数 k のばねが自然長から x 伸びたときの弾性エネルギーは？', choices: ['1/2 kx²', 'kx', '1/2 mv²', 'mgh'], ans: 0, tip: '弾性力 F=kx のグラフの三角形の面積が 1/2 kx² です。' },
+        { id: 's21', subject: '化学', level: 3, q: '理想気体の状態方程式として正しいものは？', choices: ['PV = nRT', 'PV = mRT', 'P = nVRT', 'VT = nRP'], ans: 0, tip: '圧力P・体積V・物質量n・気体定数R・絶対温度Tの関係式です。' },
+        { id: 's22', subject: '生物', level: 3, q: 'DNAの二重らせん構造において、アデニン(A)と相補的に結合する塩基は？', choices: ['チミン(T)', 'グアニン(G)', 'シトシン(C)', 'ウラシル(U)'], ans: 0, tip: 'DNAではAとT、GとCが結合します（RNAではTの代わりにU）。' },
+        { id: 's23', subject: '日本史', level: 3, q: '743年に開墾地の永久私有を認めた法令は？', choices: ['墾田永年私財法', '三世一身法', '班田収授法', '公地公民制'], ans: 0, tip: 'これが荘園（初期荘園）発達の原因となりました。' },
+        { id: 's24', subject: '世界史', level: 3, q: '1648年に三十年戦争を終結させ、主権国家体制の礎となった条約は？', choices: ['ウェストファリア条約', 'ウィーン議定書', 'ベルサイユ条約', 'ナントの勅令'], ans: 0, tip: 'ヨーロッパの近代国際秩序の出発点とされます。' }
+      ]
+    };
+
+    const PERIOD_STAGES = [
+      { num: 1, name: '国語', duration: 55.0, passScore: 40, listening: false, pools: ['kokugo'] },
+      { num: 2, name: '英語', duration: 55.0, passScore: 50, listening: true, pools: ['english'] },
+      { num: 3, name: '理数社総合', duration: 55.0, passScore: 60, listening: false, pools: ['stem_soc'] }
+    ];
+
+    const BUILD_SKILLS = [
+      { id: 'vision_20', icon: '👁️', name: '視力2.0コンタクト', desc: '覗き見ピント速度 +45%' },
+      { id: 'cram_memory', icon: '📚', name: '一夜漬けの記憶', desc: '全問題で最初から誤答を1つ自動除外' },
+      { id: 'quiet_eraser', icon: '🧽', name: '静音消しゴム', desc: '誤答ペナルティ時間＆物音リスク大幅軽減' },
+      { id: 'poker_master', icon: '🃏', name: 'ポーカーフェイス極', desc: 'JUST判定幅拡大＆フィーバー時間 +1.5秒' },
+      { id: 'feint_glasses', icon: '👓', name: 'フェイント見切り眼鏡', desc: '本物の危険とフェイント/ダミーを見分けやすくする' },
+      { id: 'deep_breath', icon: '🌬️', name: '深呼吸マスター', desc: '心拍数(BPM)と罪悪感の上昇を大幅軽減' },
+      { id: 'energy_drink', icon: '⚡', name: 'エナジードリンク', desc: '全獲得スコア +30%' }
+    ];
+
+    // localStorage キー
+    const LS_HS_3P = 'jc_v4_hs_3p';
+    const LS_HS_END = 'jc_v4_hs_end';
+    const LS_RATING = 'jc_v4_rating';
+    const LS_CUSTOM = 'jc_v4_custom_questions';
+    const LS_WEAK = 'jc_v4_weakness_list';
+
+    const GUILT_QUOTES = [
+      '「頼む、今だけは来ないで…」',
+      '「あいつ真面目に解いてるのに…ごめん…」',
+      '「心臓の音、先生に聞こえてないよな…」',
+      '「赤点だけは絶対に回避しないと…」'
+    ];
+
+    const state = {
+      phase: 'TITLE',
+      mode: '3PERIOD', // '3PERIOD' | 'ENDLESS' | 'CUSTOM' | 'WEAKNESS'
+      customStyle: 'ENDLESS', // 'ENDLESS' | 'TIMED'
+      diffMode: 'AUTO', // 'AUTO' | '1' | '2' | '3'
+      currentAdaptiveLv: 2, // 1 | 2 | 3
+      recentPerf: [], // 直近の解答記録 { self: bool, wrong: bool, fast: bool }
+      rating: 50.0,
+
+      stageIdx: 0,
+      alertLevel: 1,
+      timeLeft: 55.0,
+      stageScore: 0,
+      totalScore: 0,
+      selfCorrectCount: 0,
+      cheatCorrectCount: 0,
+      totalSolved: 0,
+      sheetNum: 1,
+      sheetSolved: 0,
+      combo: 0,
+      justCount: 0,
+      isHiding: false,
+      pencilSfxAccum: 0,
+      feverTimer: 0,
+      hitStopTimer: 0,
+      noise: 0,
+      guilt: 0,
+      bpm: 72,
+      maxBpm: 72,
+      heartbeatAccum: 0,
+      heartbeatPulse: 0,
+      clockTickAccum: 0,
+      clockTock: false,
+      ambientScratchAccum: 0,
+      animTime: 0,
+      peekLerp: 0,
+      isSilentTerror: false,
+      wasSilentTerror: false,
+      listeningActive: true,
+      listeningTimer: 6.0,
+      listeningVoiceAccum: 0,
+      skills: [],
+      sessionReview: [], // { qObj, reason: 'WRONG' | 'CHEAT' }
+      lastShareText: '',
+
+      quiz: {
+        current: null,
+        rawRef: null,
+        qElapsed: 0,
+        peekProgress: 0,
+        eliminated: [],
+        geniusRevealed: false,
+        armGuardTimer: 0,
+        armGuardCooldown: 3.5,
+        eraserLockTimer: 0,
+        usedIds: new Set()
+      },
+
+      teacher: {
+        x: 0.54, dir: -1, speed: 0.055, state: 'SAFE', timer: 2.2, maxTimer: 2.2,
+        goldenEyes: false, evalDone: false, chalkDropY: 0, shoulderTwitch: 0,
+        doorOpen: 0, doorSlit: false, doorShadowX: -0.2, doorMultiLeft: 0,
+        curtainShake: 0, curtainPop: 0, upsideSide: 'RIGHT', upsideDrop: 0,
+        scanAngle: -0.68, scanDir: 1, patrolX: 0.50, patrolDir: 1, patrolApproach: 0,
+        patrolCycles: 0, patrolUTurnDone: false, sitTurn: 0, footstepAccum: 0,
+        windowGlint: 0, dummyType: 'JANITOR', dummyPos: -0.2
+      }
+    };
+
+    const hideInputs = { shift: false, space: false, keyZ: false, pointer: false };
+    function syncHidingState() { setHiding(hideInputs.shift || hideInputs.space || hideInputs.keyZ || hideInputs.pointer); }
+    function countSkill(id) { return state.skills.filter(s => s === id).length; }
+    function getJustWindow() { return 0.45 + countSkill('poker_master') * 0.20; }
+    function getScoreMult() { return Math.pow(1.3, countSkill('energy_drink')) * (state.feverTimer > 0 ? 2 : 1); }
+    function isListeningStage() { return state.mode === '3PERIOD' && PERIOD_STAGES[state.stageIdx].listening; }
+    function isTimedMode() { return state.mode === '3PERIOD' || (state.mode === 'CUSTOM' && state.customStyle === 'TIMED'); }
+
+    let particles = [];
+    let sweatDrops = [];
+    let shakeMag = 0, shakeTimer = 0, speedlineTimer = 0;
+    let adaptiveToastTimer = null;
+
+    // DOM参照
+    const classCanvas = document.getElementById('classroom-canvas');
+    const cctx = classCanvas.getContext('2d');
+    const elStage = document.getElementById('hud-stage');
+    const elScore = document.getElementById('hud-score');
+    const elPassMark = document.getElementById('hud-pass-mark');
+    const elComboBadge = document.getElementById('hud-combo-badge');
+    const elCombo = document.getElementById('hud-combo');
+    const elTimePrefix = document.getElementById('hud-time-prefix');
+    const elTime = document.getElementById('hud-time');
+    const elTimeUnit = document.getElementById('hud-time-unit');
+    const elNoiseBar = document.getElementById('hud-noise-bar');
+    const elBpm = document.getElementById('hud-bpm');
+    const elBpmBadge = document.getElementById('hud-bpm-badge');
+    const elBpmHeart = document.getElementById('hud-bpm-heart');
+    const elGuiltBar = document.getElementById('hud-guilt-bar');
+    const elAdaptiveToast = document.getElementById('adaptive-toast');
+    const elSkillsBar = document.getElementById('skills-bar');
+    const elStageStatusBanner = document.getElementById('stage-status-banner');
+    const elFeverBanner = document.getElementById('fever-banner');
+    const elDarkTerror = document.getElementById('dark-terror-overlay');
+    const elVignette = document.getElementById('vignette-overlay');
+    const elGuiltHaze = document.getElementById('guilt-haze');
+    const elClosePressure = document.getElementById('close-pressure');
+    const elMonologueLayer = document.getElementById('monologue-layer');
+    const elDeskWrap = document.getElementById('desk-game-wrap');
+    const elMySheet = document.getElementById('my-sheet-overlay');
+    const elMySheetTitle = document.getElementById('my-sheet-title');
+    const elEraserOverlay = document.getElementById('eraser-overlay');
+    const elPageFlip = document.getElementById('page-flip-overlay');
+    const elJustCutin = document.getElementById('just-cutin');
+    const elJustBox = document.getElementById('just-box');
+    const elJustMain = document.getElementById('just-main');
+    const elJustSub = document.getElementById('just-sub');
+    const btnHide = document.getElementById('btn-hide');
+    const btnMute = document.getElementById('btn-mute');
+    const btnTitleSound = document.getElementById('btn-title-sound');
+    const elFlash = document.getElementById('flash-overlay');
+    const titleScreen = document.getElementById('title-screen');
+    const editorModal = document.getElementById('editor-modal');
+    const breakScreen = document.getElementById('break-screen');
+    const resultScreen = document.getElementById('result-screen');
+
+    const elQnum = document.getElementById('exam-qnum');
+    const elSubjTag = document.getElementById('exam-subj-tag');
+    const elLvTag = document.getElementById('exam-lv-tag');
+    const elWeakTag = document.getElementById('exam-weak-tag');
+    const elSheetProg = document.getElementById('exam-sheet-prog');
+    const elPeekFill = document.getElementById('peek-fill');
+    const elPeekPct = document.getElementById('peek-pct');
+    const elArmGuardBadge = document.getElementById('arm-guard-badge');
+    const elQHintStatus = document.getElementById('q-hint-status');
+    const elQText = document.getElementById('q-text');
+    const choiceBtns = Array.from(document.querySelectorAll('.choice-btn'));
+
+    /**
+     * =========================================================================
+     * データ永続化（ハイスコア・推定偏差値・自作問題・弱点リスト）
+     * =========================================================================
+     */
+    function loadCustomQuestions() {
+      try { const raw = localStorage.getItem(LS_CUSTOM); return raw ? JSON.parse(raw) : []; } catch (e) { return []; }
+    }
+    function saveCustomQuestions(list) {
+      try { localStorage.setItem(LS_CUSTOM, JSON.stringify(list)); } catch (e) {}
+      refreshTitleBadges();
+    }
+
+    function loadWeaknessList() {
+      try { const raw = localStorage.getItem(LS_WEAK); return raw ? JSON.parse(raw) : []; } catch (e) { return []; }
+    }
+    function saveWeaknessList(list) {
+      try { localStorage.setItem(LS_WEAK, JSON.stringify(list)); } catch (e) {}
+      refreshTitleBadges();
+    }
+    function addToWeakness(qObj) {
+      if (!qObj || !qObj.q) return;
+      const list = loadWeaknessList();
+      if (!list.some(item => item.q === qObj.q)) {
+        list.unshift({
+          id: qObj.id || ('w_' + Date.now() + Math.random()),
+          subject: qObj.subject || '復習',
+          level: qObj.level || 2,
+          q: qObj.q,
+          choices: qObj.choices.slice(0, 4),
+          ans: qObj.ans,
+          tip: qObj.tip || ''
+        });
+        if (list.length > 80) list.pop();
+        saveWeaknessList(list);
+      }
+    }
+    function removeFromWeakness(qText) {
+      const list = loadWeaknessList();
+      const filtered = list.filter(item => item.q !== qText);
+      if (filtered.length !== list.length) saveWeaknessList(filtered);
+    }
+
+    function loadRating() {
+      try { const v = parseFloat(localStorage.getItem(LS_RATING)); return isNaN(v) ? 50.0 : v; } catch (e) { return 50.0; }
+    }
+    function saveRating(val) {
+      state.rating = Math.max(30.0, Math.min(80.0, Math.round(val * 10) / 10));
+      try { localStorage.setItem(LS_RATING, String(state.rating)); } catch (e) {}
+      refreshTitleBadges();
+    }
+
+    function calc3PeriodRank(score, clearedAll) {
+      if (!clearedAll) return 'D';
+      if (score >= 280) return 'SS';
+      if (score >= 220) return 'S';
+      if (score >= 180) return 'A';
+      if (score >= 150) return 'B';
+      return 'C';
+    }
+    function loadHighScores() {
+      let p3 = { score: 0, rank: '-' }, end = { score: 0, solved: 0 };
+      try {
+        const r3 = localStorage.getItem(LS_HS_3P); if (r3) p3 = JSON.parse(r3);
+        const re = localStorage.getItem(LS_HS_END); if (re) end = JSON.parse(re);
+      } catch (e) {}
+      return { p3, end };
+    }
+    function saveHighScores(mode, score, extra) {
+      const hs = loadHighScores();
+      let isNew = false;
+      try {
+        if (mode === '3PERIOD') {
+          if (score > hs.p3.score) { isNew = true; localStorage.setItem(LS_HS_3P, JSON.stringify({ score, rank: extra })); }
+        } else if (mode === 'ENDLESS') {
+          if (score > hs.end.score) isNew = true;
+          localStorage.setItem(LS_HS_END, JSON.stringify({ score: Math.max(hs.end.score, score), solved: Math.max(hs.end.solved, extra) }));
+        }
+      } catch (e) {}
+      refreshTitleBadges();
+      return isNew;
+    }
+
+    function refreshTitleBadges() {
+      const { p3, end } = loadHighScores();
+      state.rating = loadRating();
+      const customCnt = loadCustomQuestions().length;
+      const weakCnt = loadWeaknessList().length;
+
+      document.getElementById('hs-3period').textContent = `${p3.score}点 (ランク ${p3.rank})`;
+      document.getElementById('hs-endless').textContent = `${end.score}点 (最高 ${end.solved}問)`;
+      document.getElementById('hs-rating').textContent = `偏差値 ${state.rating.toFixed(1)}`;
+      document.getElementById('badge-custom-count').textContent = `${customCnt}問`;
+      document.getElementById('editor-btn-count').textContent = customCnt;
+      document.getElementById('badge-weak-count').textContent = `${weakCnt}問`;
+      document.getElementById('custom-submode-label').textContent = state.customStyle === 'TIMED' ? '55秒テスト' : 'エンドレス';
+    }
+
+    /**
+     * =========================================================================
+     * 適応型（アダプティブ）難易度調整エンジン
+     * =========================================================================
+     */
+    function showAdaptiveToast(text, dir) {
+      elAdaptiveToast.textContent = text;
+      elAdaptiveToast.className = 'show ' + (dir === 'up' ? 'up' : 'down');
+      if (adaptiveToastTimer) clearTimeout(adaptiveToastTimer);
+      adaptiveToastTimer = setTimeout(() => { elAdaptiveToast.classList.remove('show'); }, 2600);
+    }
+
+    function recordAdaptivePerf(isSelf, isWrong, elapsedSec) {
+      // 推定偏差値レートの更新
+      const lvBonus = state.quiz.current ? state.quiz.current.level : 2;
+      if (isWrong) {
+        saveRating(state.rating - (0.6 - lvBonus * 0.1));
+      } else if (isSelf) {
+        saveRating(state.rating + (0.4 + lvBonus * 0.25 + (elapsedSec < 3.0 ? 0.2 : 0)));
+      } else {
+        saveRating(state.rating - 0.15);
+      }
+
+      if (state.diffMode !== 'AUTO') return;
+      state.recentPerf.push({ self: isSelf, wrong: isWrong, fast: elapsedSec < 3.8 });
+      if (state.recentPerf.length > 4) state.recentPerf.shift();
+
+      if (state.recentPerf.length >= 3) {
+        const last3 = state.recentPerf.slice(-3);
+        const selfCount = last3.filter(p => p.self && !p.wrong).length;
+        const struggleCount = last3.filter(p => p.wrong || !p.self).length;
+
+        if (selfCount === 3 && state.currentAdaptiveLv < 3) {
+          state.currentAdaptiveLv++;
+          state.recentPerf = [];
+          const label = state.currentAdaptiveLv === 3 ? 'Lv.3（発展）' : 'Lv.2（標準）';
+          showAdaptiveToast(`📈 難易度UP! ${label}`, 'up');
+        } else if (struggleCount >= 2 && state.currentAdaptiveLv > 1) {
+          state.currentAdaptiveLv--;
+          state.recentPerf = [];
+          const label = state.currentAdaptiveLv === 1 ? 'Lv.1（基礎）' : 'Lv.2（標準）';
+          showAdaptiveToast(`📉 基礎に調整 ${label}`, 'down');
+        }
+      }
+    }
+
+    function getTargetLevel() {
+      if (state.diffMode === 'AUTO') return state.currentAdaptiveLv;
+      return parseInt(state.diffMode, 10) || 2;
+    }
+
+    /**
+     * =========================================================================
+     * 4択テスト問題ロード＆覗き見（ピント合わせ・消去法）
+     * =========================================================================
+     */
+    function getPoolForCurrentMode() {
+      if (state.mode === 'CUSTOM') return loadCustomQuestions();
+      if (state.mode === 'WEAKNESS') return loadWeaknessList();
+      let list = [];
+      if (state.mode === '3PERIOD') {
+        PERIOD_STAGES[state.stageIdx].pools.forEach(k => { list = list.concat(QUESTION_BANK[k]); });
+      } else {
+        Object.keys(QUESTION_BANK).forEach(k => { list = list.concat(QUESTION_BANK[k]); });
+      }
+      return list;
+    }
+
+    function loadNextQuestion() {
+      const fullPool = getPoolForCurrentMode();
+      if (!fullPool || fullPool.length === 0) {
+        if (state.mode === 'WEAKNESS') {
+          endGame('🎉 弱点リストの全問題を克服しました!!', false);
+        } else {
+          endGame('出題できる問題がありません。', false);
+        }
+        return;
+      }
+
+      const targetLv = getTargetLevel();
+      let pool = fullPool;
+      // 3限・エンドレスでは目標難易度の問題を優先フィルタ
+      if (state.mode === '3PERIOD' || state.mode === 'ENDLESS') {
+        const filtered = fullPool.filter(q => q.level === targetLv);
+        if (filtered.length > 0) pool = filtered;
+      }
+
+      let unused = pool.filter(q => !state.quiz.usedIds.has(q.id || q.q));
+      if (unused.length === 0) {
+        pool.forEach(q => state.quiz.usedIds.delete(q.id || q.q));
+        unused = pool;
+      }
+      const raw = unused[Math.floor(Math.random() * unused.length)];
+      state.quiz.usedIds.add(raw.id || raw.q);
+
+      // 選択肢をシャッフル
+      const indexed = raw.choices.map((text, i) => ({ text, isAns: i === raw.ans }));
+      for (let i = indexed.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+      }
+      const newAns = indexed.findIndex(o => o.isAns);
+
+      state.quiz.rawRef = raw;
+      state.quiz.current = {
+        id: raw.id || raw.q,
+        subject: raw.subject || '一般',
+        level: raw.level || 2,
+        q: raw.q,
+        choices: indexed.map(o => o.text),
+        ans: newAns,
+        tip: raw.tip || ''
+      };
+      state.quiz.qElapsed = 0;
+      state.quiz.peekProgress = 0;
+      state.quiz.eliminated = [];
+      state.quiz.geniusRevealed = false;
+      state.quiz.armGuardTimer = 0;
+
+      if (countSkill('cram_memory') > 0) eliminateOneWrongChoice(false);
+      if (state.feverTimer > 0) {
+        state.quiz.peekProgress = 100;
+        state.quiz.geniusRevealed = true;
+      }
+      renderQuizUI();
+    }
+
+    function eliminateOneWrongChoice(playSfx = true) {
+      const q = state.quiz.current;
+      if (!q) return;
+      const candidates = [0, 1, 2, 3].filter(i => i !== q.ans && !state.quiz.eliminated.includes(i));
+      if (candidates.length > 0) {
+        state.quiz.eliminated.push(candidates[Math.floor(Math.random() * candidates.length)]);
+        if (playSfx) sfx.playPeekMilestone();
+      }
+    }
+
+    function renderQuizUI() {
+      const q = state.quiz.current;
+      if (!q) return;
+      elQnum.textContent = `問${state.totalSolved + 1}`;
+      elSubjTag.textContent = q.subject;
+      elLvTag.textContent = q.level === 1 ? 'Lv.1 基礎' : (q.level === 3 ? 'Lv.3 発展' : 'Lv.2 標準');
+      elLvTag.className = `lv-tag lv${q.level}`;
+      elWeakTag.classList.toggle('hidden', state.mode !== 'WEAKNESS');
+      elSheetProg.textContent = `シート#${state.sheetNum} (${state.sheetSolved + 1}/5問)`;
+      elQText.textContent = q.q;
+
+      const pct = Math.round(state.quiz.peekProgress);
+      elPeekFill.style.width = `${pct}%`;
+      elPeekPct.textContent = `${pct}%`;
+      elArmGuardBadge.classList.toggle('active', state.quiz.armGuardTimer > 0 && state.feverTimer <= 0);
+
+      if (state.quiz.geniusRevealed) {
+        elQHintStatus.textContent = '◎ 秀才の答案にピント完全一致！赤丸を選べ！';
+        elQHintStatus.style.color = '#dc2626';
+      } else if (state.quiz.peekProgress >= 33) {
+        elQHintStatus.textContent = '👁️ 覗き見中… 誤答が消えていく！';
+        elQHintStatus.style.color = '#0284c7';
+      } else {
+        elQHintStatus.textContent = '💡 自力即答でボーナス＆偏差値UP！待つと隣の答案が見える…';
+        elQHintStatus.style.color = '#64748b';
+      }
+
+      choiceBtns.forEach((btn, idx) => {
+        document.getElementById(`choice-${idx}`).textContent = q.choices[idx];
+        btn.classList.toggle('eliminated', state.quiz.eliminated.includes(idx));
+        btn.classList.toggle('genius-ans', state.quiz.geniusRevealed && idx === q.ans);
+      });
+    }
+
+    function addNoise(amount) {
+      if (isListeningStage() && state.listeningActive) amount *= 0.25;
+      const quietMult = Math.pow(0.5, countSkill('quiet_eraser'));
+      state.noise = Math.min(100, state.noise + amount * quietMult);
+      if (state.noise >= 92 && state.teacher.state === 'SAFE' && state.feverTimer <= 0) {
+        state.noise = 35;
+        state.teacher.state = 'CHALK_WARN';
+        state.teacher.maxTimer = 0.72;
+        state.teacher.timer = 0.72;
+        state.teacher.evalDone = false;
+        sfx.playDanger();
+        showMonologue('「やばっ!! 物音に先生がハッと反応した!!」', 'urgent');
+      }
+    }
+
+    function addSessionReview(rawQ, reason) {
+      if (!rawQ) return;
+      if (!state.sessionReview.some(r => r.qObj.q === rawQ.q)) {
+        state.sessionReview.push({ qObj: rawQ, reason });
+      }
+      addToWeakness(rawQ);
+    }
+
+    function handleChoiceInput(idx) {
+      if (state.phase !== 'PLAYING' || state.isHiding || !state.quiz.current) return;
+      if (state.quiz.eraserLockTimer > 0) return;
+
+      const q = state.quiz.current;
+      const rawRef = state.quiz.rawRef;
+
+      if (idx === q.ans) {
+        const isSelf = state.quiz.peekProgress < 33 && state.feverTimer <= 0;
+        const basePts = (isSelf ? 12 : 10) + (q.level - 1) * 2;
+        const gained = Math.max(1, Math.round(basePts * getScoreMult()));
+
+        state.stageScore += gained;
+        state.totalScore += gained;
+        state.combo++;
+        state.totalSolved++;
+        state.sheetSolved++;
+
+        recordAdaptivePerf(isSelf, false, state.quiz.qElapsed);
+
+        if (isSelf) {
+          state.selfCorrectCount++;
+          if (state.mode === 'WEAKNESS') {
+            removeFromWeakness(rawRef.q);
+            showMonologue(`✨ 弱点克服!! +${gained}点（弱点リストから解消！）`, 'self');
+          } else {
+            showMonologue(`✨ 自力正解！ +${gained}点（偏差値UP＆罪悪感0！）`, 'self');
+          }
+        } else {
+          state.cheatCorrectCount++;
+          addSessionReview(rawRef, 'CHEAT');
+          const guiltMult = Math.pow(0.65, countSkill('deep_breath'));
+          state.guilt = Math.min(100, state.guilt + 5.5 * guiltMult);
+          if (state.guilt >= 35 && Math.random() < 0.22) {
+            showMonologue(GUILT_QUOTES[Math.floor(Math.random() * GUILT_QUOTES.length)], 'normal');
+          }
+        }
+
+        addNoise(8);
+        sfx.playCorrect(isSelf);
+
+        if (state.sheetSolved >= 5) {
+          state.sheetSolved = 0;
+          const bonus = Math.round(15 * getScoreMult());
+          state.stageScore += bonus;
+          state.totalScore += bonus;
+          sfx.playPageFlip();
+          elPageFlip.textContent = `📄 ペラッ!! シート#${state.sheetNum} 制覇ボーナス +${bonus}点!!`;
+          elPageFlip.classList.remove('flipping');
+          void elPageFlip.offsetWidth;
+          elPageFlip.classList.add('flipping');
+          setTimeout(() => { elPageFlip.classList.remove('flipping'); }, 560);
+          state.sheetNum++;
+
+          if (!isTimedMode()) {
+            state.alertLevel++;
+            if (state.totalSolved % 10 === 0) { openBreakScreen(); return; }
+          }
+        }
+
+        loadNextQuestion();
+        updateHUD();
+      } else {
+        state.combo = 0;
+        recordAdaptivePerf(false, true, state.quiz.qElapsed);
+        addSessionReview(rawRef, 'WRONG');
+        const lockDur = Math.max(0.28, 0.80 * Math.pow(0.55, countSkill('quiet_eraser')));
+        state.quiz.eraserLockTimer = lockDur;
+        elEraserOverlay.classList.add('active');
+        if (isTimedMode()) state.timeLeft = Math.max(0.5, state.timeLeft - 1.5);
+        addNoise(34);
+        sfx.playEraserRub();
+        triggerShake(6, 0.16);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * モノローグ・エフェクト・解くフリ＆JUST POKER FACE!!
+     * =========================================================================
+     */
+    function showMonologue(text, type = 'normal') {
+      const div = document.createElement('div');
+      div.className = 'mono-toast' + (type === 'urgent' ? ' urgent' : (type === 'self' ? ' self' : ''));
+      div.textContent = text;
+      elMonologueLayer.appendChild(div);
+      while (elMonologueLayer.children.length > 2) elMonologueLayer.removeChild(elMonologueLayer.firstChild);
+      setTimeout(() => { if (div.parentNode) div.parentNode.removeChild(div); }, 2600);
+    }
+    function triggerShake(mag, dur) { shakeMag = Math.max(shakeMag, mag); shakeTimer = Math.max(shakeTimer, dur); }
+    function triggerFlash(color) { elFlash.style.backgroundColor = color; elFlash.style.opacity = '1'; setTimeout(() => { elFlash.style.opacity = '0'; }, 130); }
+    function spawnParticles(x, y, count, colors) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2, spd = 110 + Math.random() * 260;
+        particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 0.45 + Math.random() * 0.35, maxLife: 0.8, size: 3 + Math.random() * 5, color: colors[Math.floor(Math.random() * colors.length)] });
+      }
+    }
+
+    function isTeacherWarningState(st) {
+      return st === 'CHALK_WARN' || st === 'DOOR_WARN' || st === 'DOOR_SLIT_WARN' ||
+             st === 'CURTAIN_RUSTLE' || st === 'UPSIDE_WARN' || st === 'PATROL_SUDDEN_WARN' ||
+             st === 'PATROL_UTURN_WARN' || st === 'WINDOW_GLINT_WARN' || st === 'SCAN_SWEEP';
+    }
+
+    function setHiding(hiding) {
+      if (state.phase !== 'PLAYING' || state.isHiding === hiding) return;
+      state.isHiding = hiding;
+      btnHide.classList.toggle('active', hiding);
+      elDeskWrap.classList.toggle('hiding-border', hiding);
+      elMySheet.classList.toggle('active', hiding);
+
+      if (hiding) {
+        sfx.playPaper();
+        const t = state.teacher;
+        if (isTeacherWarningState(t.state) && !t.evalDone) {
+          const isScanJust = t.state === 'SCAN_SWEEP' && Math.abs(t.scanAngle) < 0.24;
+          const isTimerJust = t.state !== 'SCAN_SWEEP' && t.timer <= getJustWindow();
+          t.evalDone = true;
+          if (isScanJust || isTimerJust) triggerAvoidEval('GREAT');
+          else if (t.state !== 'SCAN_SWEEP' && t.timer <= getJustWindow() + 0.42) triggerAvoidEval('GOOD');
+          else triggerAvoidEval('OK');
+        } else if (t.state === 'HALL_DUMMY_PASS' || t.state === 'CURTAIN_WIND_FAKE' || t.state === 'CHALK_DROP_FEINT' || t.state === 'SHOULDER_FEINT') {
+          showMonologue('「あっ…フェイントにビビって隠れちまった！」', 'normal');
+        }
+      }
+    }
+
+    function triggerAvoidEval(grade) {
+      elJustBox.classList.remove('good-box', 'ok-box');
+      if (grade === 'GREAT') {
+        sfx.playJustShing();
+        state.justCount++;
+        state.feverTimer = 3.5 + countSkill('poker_master') * 1.5;
+        state.hitStopTimer = 0.13;
+        state.bpm = Math.max(74, state.bpm - 28);
+        state.noise = 0;
+        speedlineTimer = 0.55;
+        triggerShake(9, 0.24);
+        triggerFlash('rgba(56, 189, 248, 0.42)');
+        spawnParticles(window.innerWidth * 0.5, window.innerHeight * 0.36, 38, ['#fde047', '#38bdf8', '#ffffff', '#fb7185']);
+        elJustMain.textContent = '⚡ JUST POKER FACE!! ⚡';
+        elJustSub.textContent = '3.5秒間「超集中フィーバー」（秀才の正解◎即丸見え＆2倍）!!';
+        showMonologue('「完璧なポーカーフェイス!! 今だ、秀才の正解を丸写しだ!!」', 'urgent');
+        state.quiz.peekProgress = 100;
+        state.quiz.geniusRevealed = true;
+        renderQuizUI();
+      } else if (grade === 'GOOD') {
+        sfx.playGoodChime();
+        state.bpm = Math.max(74, state.bpm - 10);
+        elJustBox.classList.add('good-box');
+        elJustMain.textContent = '✨ GOOD! ✨';
+        elJustSub.textContent = 'ナイス回避！心拍が少し落ち着いた';
+      } else {
+        elJustBox.classList.add('ok-box');
+        elJustMain.textContent = 'OK';
+        elJustSub.textContent = '安全回避（直前で隠れると超集中フィーバー発動!!）';
+      }
+      elJustCutin.classList.remove('show');
+      void elJustCutin.offsetWidth;
+      elJustCutin.classList.add('show');
+    }
+
+    /**
+     * =========================================================================
+     * 先生の進化AI（全9パターン＋無害ダミー）
+     * =========================================================================
+     */
+    function getDifficultyFactor() {
+      if (state.mode === '3PERIOD') return 1 + state.stageIdx * 0.22;
+      return 1 + Math.min(2.2, (state.alertLevel - 1) * 0.16);
+    }
+
+    function pickNextTeacherAction() {
+      const t = state.teacher;
+      const diff = getDifficultyFactor();
+      t.evalDone = false; t.goldenEyes = false; t.doorSlit = false; t.windowGlint = 0; t.chalkDropY = 0; t.shoulderTwitch = 0;
+
+      if (Math.random() < 0.20) {
+        if (Math.random() < 0.35) {
+          t.state = 'CURTAIN_WIND_FAKE'; t.maxTimer = 1.35; t.timer = 1.35; t.curtainShake = 1.0; sfx.playCurtainRustle(-0.8);
+        } else {
+          t.state = 'HALL_DUMMY_PASS';
+          const dummies = ['JANITOR', 'CLUB', 'CAT'];
+          t.dummyType = dummies[Math.floor(Math.random() * dummies.length)];
+          t.dummyPos = -0.15; t.maxTimer = 2.2; t.timer = 2.2; sfx.playFootstep(0.25, 0.8);
+        }
+        return;
+      }
+
+      const pool = ['CHALK', 'SHOULDER', 'CHALK_DROP', 'SCAN', 'DOOR', 'CURTAIN', 'WINDOW_GLINT'];
+      if (state.mode !== '3PERIOD' || state.stageIdx >= 1) pool.push('UPSIDE', 'PATROL');
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+
+      if (pick === 'CHALK') { t.state = 'CHALK_WARN'; t.maxTimer = Math.max(0.75, 1.08 / Math.sqrt(diff)); t.timer = t.maxTimer; sfx.playChalkStop(); }
+      else if (pick === 'SHOULDER') { t.state = 'SHOULDER_FEINT'; t.maxTimer = 0.95; t.timer = 0.95; t.shoulderTwitch = 1.0; sfx.playChalkStop(); }
+      else if (pick === 'CHALK_DROP') { t.state = 'CHALK_DROP_FEINT'; t.maxTimer = 1.15; t.timer = 1.15; t.chalkDropY = 0.01; sfx.playChalkDrop(); }
+      else if (pick === 'SCAN') { t.state = 'SCAN_SWEEP'; t.scanAngle = -0.68; t.scanDir = 1; t.maxTimer = 3.0; t.timer = 3.0; sfx.playGoldenEyeGlint(); showMonologue('「教壇スキャンだ！赤い視線が往復するぞ！」', 'urgent'); }
+      else if (pick === 'DOOR') { t.state = 'DOOR_SHADOW'; t.doorShadowX = -0.1; t.maxTimer = 0.8; t.timer = 0.8; t.doorSlit = Math.random() < 0.45; t.doorMultiLeft = (!t.doorSlit && Math.random() < 0.65) ? (1 + Math.floor(Math.random() * 2)) : 0; sfx.playFootstep(0.35, 0.85); }
+      else if (pick === 'CURTAIN') { t.state = 'CURTAIN_RUSTLE'; t.maxTimer = Math.max(0.72, 0.95 / Math.sqrt(diff)); t.timer = t.maxTimer; t.curtainShake = 1.0; t.curtainPop = 0; sfx.playCurtainRustle(-0.85); showMonologue('「左のカーテンが膨らんでる…!?」', 'urgent'); }
+      else if (pick === 'WINDOW_GLINT') { t.state = 'WINDOW_GLINT_WARN'; t.maxTimer = Math.max(0.75, 1.02 / Math.sqrt(diff)); t.timer = t.maxTimer; t.windowGlint = 0.4; sfx.playChalkStop(); showMonologue('「ッ!! 左の窓ガラスに先生の目が反射してる!!」', 'urgent'); }
+      else if (pick === 'UPSIDE') { t.state = 'UPSIDE_WARN'; t.upsideSide = Math.random() < 0.5 ? 'RIGHT' : 'LEFT'; t.maxTimer = Math.max(0.72, 0.92 / Math.sqrt(diff)); t.timer = t.maxTimer; t.upsideDrop = 0; sfx.playChalkStop(); showMonologue('「天井の上枠に気配が…!?」', 'urgent'); }
+      else {
+        t.state = 'PATROL_WALK'; t.patrolX = 0.50; t.patrolDir = Math.random() < 0.5 ? -1 : 1;
+        t.patrolApproach = 0.1; t.patrolCycles = 1 + Math.floor(Math.random() * 2);
+        t.patrolUTurnDone = false; t.sitTurn = 0; t.maxTimer = 2.4; t.timer = 2.4; t.goldenEyes = true;
+        sfx.playGoldenEyeGlint(); sfx.setPatrolDrone(true); showMonologue('「ヤバい…先生が巡回しながら近づいてくる!!」', 'urgent');
+      }
+    }
+
+    function updateTeacherAI(dt) {
+      const t = state.teacher;
+      const diff = getDifficultyFactor();
+      const silenceSpeedMult = (isListeningStage() && !state.listeningActive) ? 1.5 : (isListeningStage() && state.listeningActive ? 0.85 : 1.0);
+      const riskFactor = diff * (1 + Math.min(state.combo, 12) * 0.02) * silenceSpeedMult;
+
+      t.curtainShake = Math.max(0, t.curtainShake - dt * 1.1);
+      t.shoulderTwitch = Math.max(0, t.shoulderTwitch - dt * 2.5);
+      if (t.state === 'CHALK_DROP_FEINT') t.chalkDropY = Math.min(1, t.chalkDropY + dt * 2.4);
+
+      if (isListeningStage()) {
+        state.listeningTimer -= dt;
+        if (state.listeningTimer <= 0) {
+          state.listeningActive = !state.listeningActive;
+          state.listeningTimer = state.listeningActive ? 6.0 : 4.0;
+          if (!state.listeningActive) showMonologue('「リスニング音声が止まった…静寂タイムは警戒度上昇!!」', 'urgent');
+        }
+        if (state.listeningActive && !state.isSilentTerror) {
+          state.listeningVoiceAccum += dt;
+          if (state.listeningVoiceAccum >= 0.22) { state.listeningVoiceAccum = 0; sfx.playListeningSyllable(); }
+        }
+      }
+
+      if (state.feverTimer > 0) {
+        state.feverTimer = Math.max(0, state.feverTimer - dt);
+        elFeverBanner.style.display = 'block'; elDeskWrap.classList.add('fever-border');
+      } else {
+        elFeverBanner.style.display = 'none'; elDeskWrap.classList.remove('fever-border');
+      }
+
+      const targetDoor = (t.state === 'DOOR_SLIT_WARN' || t.state === 'DOOR_SLIT_PEEK') ? 0.24 : ((t.state === 'DOOR_WARN' || t.state === 'DOOR_PEEK') ? 1 : 0);
+      t.doorOpen += (targetDoor - t.doorOpen) * Math.min(1, dt * 12);
+      t.curtainPop += (((t.state === 'CURTAIN_POP') ? 1 : 0) - t.curtainPop) * Math.min(1, dt * 14);
+      t.upsideDrop += (((t.state === 'UPSIDE_PEEK') ? 1 : (t.state === 'UPSIDE_WARN' ? 0.22 : 0)) - t.upsideDrop) * Math.min(1, dt * 14);
+      t.sitTurn += (((t.state === 'PATROL_SUDDEN_STARE') ? 1 : (t.state === 'PATROL_SUDDEN_WARN' ? 0.35 : 0)) - t.sitTurn) * Math.min(1, dt * 15);
+      t.windowGlint += (((t.state === 'WINDOW_GLINT_LOOK') ? 1 : (t.state === 'WINDOW_GLINT_WARN' ? 0.55 : 0)) - t.windowGlint) * Math.min(1, dt * 12);
+
+      if (t.state === 'SAFE') {
+        t.x += t.dir * t.speed * dt;
+        if (t.x < 0.34) { t.x = 0.34; t.dir = 1; }
+        if (t.x > 0.68) { t.x = 0.68; t.dir = -1; }
+        t.patrolApproach += (0 - t.patrolApproach) * Math.min(1, dt * 4);
+      } else if (t.state === 'DOOR_SHADOW') t.doorShadowX += dt * 1.15;
+      else if (t.state === 'HALL_DUMMY_PASS') t.dummyPos += dt * 0.62;
+      else if (t.state === 'SCAN_SWEEP') {
+        t.scanAngle += t.scanDir * dt * (0.62 * Math.sqrt(diff));
+        if (t.scanAngle > 0.68) { t.scanAngle = 0.68; t.scanDir = -1; }
+        if (t.scanAngle < -0.68) { t.scanAngle = -0.68; t.scanDir = 1; }
+        t.goldenEyes = Math.abs(t.scanAngle) < 0.14;
+      } else if (t.state === 'PATROL_WALK') {
+        t.patrolApproach = Math.min(1, t.patrolApproach + dt * 1.3);
+        t.patrolX += t.patrolDir * 0.24 * dt;
+        if (t.patrolX < 0.25) { t.patrolX = 0.25; t.patrolDir = 1; }
+        if (t.patrolX > 0.75) { t.patrolX = 0.75; t.patrolDir = -1; }
+        t.footstepAccum += dt;
+        if (t.footstepAccum >= 0.44) { t.footstepAccum = 0; sfx.playFootstep(0.85, (t.patrolX - 0.5) * 1.6); }
+      } else if (t.state === 'PATROL_RETURN') {
+        t.patrolApproach = Math.max(0, t.patrolApproach - dt * 0.85);
+        t.patrolX += (0.54 - t.patrolX) * dt * 1.6;
+        t.footstepAccum += dt;
+        if (t.footstepAccum >= 0.48) { t.footstepAccum = 0; sfx.playFootstep(0.45, (t.patrolX - 0.5) * 1.4); }
+      }
+
+      t.timer -= dt;
+      if (t.timer <= 0) {
+        if (t.state === 'SAFE') { if (state.feverTimer > 0) t.timer = 0.55; else pickNextTeacherAction(); }
+        else if (t.state === 'CHALK_DROP_FEINT') {
+          // チョークを拾ってそのまま急振り返りする確率あり
+          if (Math.random() < 0.55 && state.feverTimer <= 0) {
+            t.state = 'CHALK_WARN'; t.maxTimer = 0.68; t.timer = 0.68; t.evalDone = false; sfx.playDanger();
+            showMonologue('「ッ!! チョーク拾った勢いで急に振り返るぞ!!」', 'urgent');
+          } else {
+            t.state = 'SAFE'; t.timer = Math.max(1.0, (1.8 + Math.random() * 0.7) / riskFactor);
+          }
+        }
+        else if (t.state === 'SHOULDER_FEINT' || t.state === 'CURTAIN_WIND_FAKE' || t.state === 'HALL_DUMMY_PASS' || t.state === 'SCAN_SWEEP') {
+          t.goldenEyes = false; t.state = 'SAFE'; t.timer = Math.max(1.0, (1.8 + Math.random() * 0.7) / riskFactor);
+        } else if (t.state === 'CHALK_WARN') { t.state = 'CHALK_LOOK'; t.timer = 1.15 + Math.random() * 0.35; t.goldenEyes = true; sfx.playGoldenEyeGlint(); }
+        else if (t.state === 'CHALK_LOOK') { t.goldenEyes = false; t.state = 'SAFE'; t.timer = Math.max(1.0, (2.0 + Math.random() * 0.7) / riskFactor); }
+        else if (t.state === 'WINDOW_GLINT_WARN') { t.state = 'WINDOW_GLINT_LOOK'; t.timer = 1.15 + Math.random() * 0.3; t.goldenEyes = true; sfx.playGoldenEyeGlint(); }
+        else if (t.state === 'WINDOW_GLINT_LOOK') { t.goldenEyes = false; t.state = 'SAFE'; t.timer = Math.max(1.0, (2.0 + Math.random() * 0.7) / riskFactor); }
+        else if (t.state === 'DOOR_SHADOW') {
+          if (t.doorSlit) {
+            t.state = 'DOOR_SLIT_WARN'; t.maxTimer = 0.72; t.timer = 0.72; t.evalDone = false; sfx.playDoorSlide(0.85);
+            showMonologue('「ドアが5cmだけスーッと開いた…片目が覗いてる!!」', 'urgent');
+          } else {
+            t.state = 'DOOR_WARN'; t.maxTimer = 0.75; t.timer = 0.75; t.evalDone = false; sfx.playDoorSlide(0.85);
+          }
+        } else if (t.state === 'DOOR_SLIT_WARN') { t.state = 'DOOR_SLIT_PEEK'; t.timer = 1.15; t.goldenEyes = true; sfx.playGoldenEyeGlint(); }
+        else if (t.state === 'DOOR_SLIT_PEEK') { t.goldenEyes = false; t.state = 'SAFE'; t.timer = Math.max(1.0, (2.0 + Math.random() * 0.7) / riskFactor); sfx.playDoorSlide(0.85); }
+        else if (t.state === 'DOOR_WARN') { t.state = 'DOOR_PEEK'; t.timer = 1.05 + Math.random() * 0.3; t.goldenEyes = true; sfx.playGoldenEyeGlint(); }
+        else if (t.state === 'DOOR_PEEK') {
+          t.goldenEyes = false;
+          if (t.doorMultiLeft > 0 && state.feverTimer <= 0) { t.doorMultiLeft--; t.state = 'DOOR_MULTI_WAIT'; t.timer = 0.48; sfx.playDoorSlide(0.85); }
+          else { t.state = 'SAFE'; t.timer = Math.max(1.0, (2.0 + Math.random() * 0.7) / riskFactor); sfx.playDoorSlide(0.85); }
+        } else if (t.state === 'DOOR_MULTI_WAIT') { t.state = 'DOOR_WARN'; t.maxTimer = 0.60; t.timer = 0.60; t.evalDone = false; sfx.playDoorSlide(0.85); showMonologue('「うわっ!! 閉めた直後にまたドアを開け直した!!」', 'urgent'); }
+        else if (t.state === 'CURTAIN_RUSTLE') { t.state = 'CURTAIN_POP'; t.timer = 1.15 + Math.random() * 0.3; t.goldenEyes = true; sfx.playGoldenEyeGlint(); }
+        else if (t.state === 'CURTAIN_POP') { t.goldenEyes = false; t.state = 'SAFE'; t.timer = Math.max(1.0, (2.0 + Math.random() * 0.7) / riskFactor); }
+        else if (t.state === 'UPSIDE_WARN') { t.state = 'UPSIDE_PEEK'; t.timer = 1.25 + Math.random() * 0.3; t.goldenEyes = true; sfx.playGoldenEyeGlint(); showMonologue('「ヒィッ!! 上枠から逆さまに覗き込んでる!!」', 'urgent'); }
+        else if (t.state === 'UPSIDE_PEEK') { t.goldenEyes = false; t.state = 'SAFE'; t.timer = Math.max(1.0, (2.0 + Math.random() * 0.7) / riskFactor); }
+        else if (t.state === 'PATROL_WALK') { t.goldenEyes = false; t.state = 'PATROL_SIT'; t.timer = 1.5 + Math.random() * 0.45; sfx.playChairSit(); showMonologue('「目の前に居座った…目が光ってない今がチャンス！」', 'normal'); }
+        else if (t.state === 'PATROL_SIT') {
+          if (t.patrolCycles <= 0) { t.state = 'PATROL_RETURN'; t.timer = 0.85; t.goldenEyes = false; }
+          else {
+            t.patrolCycles--;
+            if (Math.random() < 0.5) { t.state = 'PATROL_DOZE'; t.timer = 1.3; showMonologue('「うたた寝（鼻提灯）してる…罠か!?」', 'normal'); }
+            else { t.state = 'PATROL_SUDDEN_WARN'; t.maxTimer = 0.66; t.timer = 0.66; t.evalDone = false; sfx.playDanger(); }
+          }
+        } else if (t.state === 'PATROL_DOZE') { t.state = 'PATROL_SUDDEN_WARN'; t.maxTimer = 0.62; t.timer = 0.62; t.evalDone = false; sfx.playDanger(); showMonologue('「カッ!! と目を見開いた!!」', 'urgent'); }
+        else if (t.state === 'PATROL_SUDDEN_WARN') { t.state = 'PATROL_SUDDEN_STARE'; t.timer = 1.25; t.goldenEyes = true; sfx.playGoldenEyeGlint(); }
+        else if (t.state === 'PATROL_SUDDEN_STARE') { t.goldenEyes = false; t.state = 'PATROL_SIT'; t.timer = 1.25 + Math.random() * 0.35; }
+        else if (t.state === 'PATROL_RETURN') {
+          if (!t.patrolUTurnDone && Math.random() < 0.65 && state.feverTimer <= 0) {
+            t.patrolUTurnDone = true; t.state = 'PATROL_UTURN_WARN'; t.maxTimer = 0.68; t.timer = 0.68; t.evalDone = false;
+            sfx.playShoeSqueak((t.patrolX - 0.5) * 1.4); showMonologue('「キュッ!! 通り過ぎたはずが急Uターンして振り返る!!」', 'urgent');
+          } else {
+            t.goldenEyes = false; t.patrolApproach = 0; t.state = 'SAFE';
+            t.timer = Math.max(1.2, (2.0 + Math.random() * 0.7) / riskFactor); sfx.setPatrolDrone(false);
+          }
+        } else if (t.state === 'PATROL_UTURN_WARN') { t.state = 'PATROL_UTURN_LOOK'; t.timer = 1.15; t.goldenEyes = true; sfx.playGoldenEyeGlint(); }
+        else if (t.state === 'PATROL_UTURN_LOOK') {
+          t.goldenEyes = false; t.patrolApproach = 0; t.state = 'SAFE';
+          t.timer = Math.max(1.2, (2.0 + Math.random() * 0.7) / riskFactor); sfx.setPatrolDrone(false);
+        }
+      }
+
+      if (t.goldenEyes && !state.isHiding && state.feverTimer <= 0) {
+        sfx.playBustedImpact(); sfx.setPatrolDrone(false);
+        triggerShake(16, 0.38); triggerFlash('rgba(239, 68, 68, 0.82)');
+        endGame('現行犯逮捕！答案没収（生徒指導室行き）…', true);
+        return;
+      }
+
+      elDarkTerror.classList.toggle('active', t.goldenEyes && state.feverTimer <= 0);
+      const isFake = (t.state === 'SHOULDER_FEINT' || t.state === 'CURTAIN_WIND_FAKE' || t.state === 'HALL_DUMMY_PASS');
+      const silentNow = state.feverTimer <= 0 && (t.goldenEyes || isTeacherWarningState(t.state) || (isFake && countSkill('feint_glasses') === 0));
+      state.isSilentTerror = silentNow;
+      sfx.setTinnitus(silentNow);
+      if (silentNow && !state.wasSilentTerror) showMonologue('「……っ！音が止まった…先生の視線が来る！」', 'urgent');
+      state.wasSilentTerror = silentNow;
+
+      const anyJust = isTeacherWarningState(t.state) && (t.state === 'SCAN_SWEEP' ? Math.abs(t.scanAngle) < 0.28 : t.timer <= getJustWindow());
+      btnHide.classList.toggle('just-ready', anyJust && !state.isHiding);
+      elClosePressure.style.opacity = (t.goldenEyes || anyJust) ? '0.85' : '0';
+
+      if (t.state === 'PATROL_WALK' || t.state === 'PATROL_SIT' || t.state === 'PATROL_DOZE' || t.state === 'PATROL_SUDDEN_STARE' || t.state === 'PATROL_RETURN' || t.state === 'PATROL_UTURN_WARN' || t.state === 'PATROL_UTURN_LOOK') {
+        elStageStatusBanner.className = 'final-alert';
+        elStageStatusBanner.textContent = (t.state === 'PATROL_SIT' || t.state === 'PATROL_DOZE') ? '🪑 先生が目の前に居座り中…（目が光っていない今がチャンス！）' : '👣 先生・教室内巡回徘徊中!!（急Uターン注意）';
+      } else if (silentNow) {
+        elStageStatusBanner.className = 'silent-terror';
+        elStageStatusBanner.textContent = '…… 無音 ……（先生の視線が迫る）';
+      } else if (isListeningStage()) {
+        elStageStatusBanner.className = state.listeningActive ? 'listening-on' : 'listening-off';
+        elStageStatusBanner.textContent = state.listeningActive ? '🔊 リスニング音声再生中（物音リスク低下）' : '🤫 解答の静寂タイム（警戒度上昇・超危険!!）';
+      } else {
+        elStageStatusBanner.className = ''; elStageStatusBanner.style.display = 'none';
+      }
+    }
+
+    /**
+     * =========================================================================
+     * メイン更新ループ
+     * =========================================================================
+     */
+    function updateGame(dt) {
+      if (state.phase !== 'PLAYING') return;
+      if (state.hitStopTimer > 0) { state.hitStopTimer = Math.max(0, state.hitStopTimer - dt); return; }
+
+      state.animTime += dt;
+      state.peekLerp += ((state.isHiding ? 0 : 1) - state.peekLerp) * Math.min(1, dt * 10);
+
+      if (!state.isSilentTerror) {
+        state.clockTickAccum += dt;
+        if (state.clockTickAccum >= 1.0) { state.clockTickAccum -= 1.0; state.clockTock = !state.clockTock; sfx.playClockTick(state.clockTock); }
+        state.ambientScratchAccum += dt;
+        if (state.ambientScratchAccum >= 0.78) { state.ambientScratchAccum = 0; if (Math.random() < 0.65) sfx.playAmbientScratch(); }
+      }
+
+      if (state.quiz.eraserLockTimer > 0) {
+        state.quiz.eraserLockTimer = Math.max(0, state.quiz.eraserLockTimer - dt);
+        if (state.quiz.eraserLockTimer <= 0) elEraserOverlay.classList.remove('active');
+      }
+
+      const bpmMult = Math.pow(0.65, countSkill('deep_breath'));
+      if (state.isHiding) {
+        state.noise = Math.max(0, state.noise - 55 * dt);
+        state.pencilSfxAccum += dt;
+        if (state.pencilSfxAccum >= 0.24) { state.pencilSfxAccum = 0; if (!state.isSilentTerror) sfx.playPencilScratch(); }
+        state.bpm = Math.max(72, state.bpm - 14 * dt);
+      } else {
+        state.noise = Math.max(0, state.noise - 12 * dt);
+        state.bpm = Math.min(185, state.bpm + (3.6 * bpmMult + (state.isSilentTerror ? 7.5 : 0)) * dt);
+        state.quiz.qElapsed += dt;
+
+        if (state.quiz.current && !state.quiz.geniusRevealed && state.quiz.eraserLockTimer <= 0) {
+          if (state.quiz.armGuardTimer > 0) {
+            state.quiz.armGuardTimer = Math.max(0, state.quiz.armGuardTimer - dt);
+          } else {
+            state.quiz.armGuardCooldown -= dt;
+            if (state.quiz.armGuardCooldown <= 0) {
+              state.quiz.armGuardCooldown = 4.5 + Math.random() * 3.5;
+              if (Math.random() < 0.45) state.quiz.armGuardTimer = 1.6;
+            }
+          }
+          const baseSpeed = 26 * (1 + countSkill('vision_20') * 0.45);
+          const guardMult = state.quiz.armGuardTimer > 0 ? 0.35 : 1.0;
+          const prevPct = state.quiz.peekProgress;
+          state.quiz.peekProgress = Math.min(100, state.quiz.peekProgress + baseSpeed * guardMult * dt);
+
+          if (prevPct < 33 && state.quiz.peekProgress >= 33) eliminateOneWrongChoice(true);
+          if (prevPct < 66 && state.quiz.peekProgress >= 66) eliminateOneWrongChoice(true);
+          if (prevPct < 100 && state.quiz.peekProgress >= 100) { state.quiz.geniusRevealed = true; sfx.playPeekMilestone(); }
+          renderQuizUI();
+        }
+      }
+      if (state.bpm > state.maxBpm) state.maxBpm = state.bpm;
+
+      const beatInterval = 60 / state.bpm;
+      state.heartbeatAccum += dt;
+      if (state.heartbeatAccum >= beatInterval) {
+        state.heartbeatAccum -= beatInterval;
+        state.heartbeatPulse = 1.0;
+        if (state.bpm >= 95 || state.isSilentTerror) sfx.playHeartbeat(Math.max(0, (state.bpm - 72) / 113));
+        if (state.bpm >= 125 && Math.random() < 0.45) sweatDrops.push({ x: 30 + Math.random() * (window.innerWidth - 60), y: 45, vy: 60 + Math.random() * 80, life: 1.4 });
+      }
+      state.heartbeatPulse = Math.max(0, state.heartbeatPulse - dt * 4.5);
+
+      const bpmRatio = Math.max(0, (state.bpm - 85) / 100);
+      elVignette.style.opacity = String(Math.min(0.85, bpmRatio * 0.7 + state.heartbeatPulse * bpmRatio * 0.22));
+      elGuiltHaze.style.opacity = String((state.guilt / 100) * 0.62);
+
+      updateTeacherAI(dt);
+      if (state.phase !== 'PLAYING') return;
+
+      if (isTimedMode()) {
+        state.timeLeft -= dt;
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          sfx.setTinnitus(false); sfx.setPatrolDrone(false); sfx.playBell();
+          if (state.mode === '3PERIOD') {
+            const st = PERIOD_STAGES[state.stageIdx];
+            if (state.stageScore >= st.passScore) {
+              if (state.stageIdx < PERIOD_STAGES.length - 1) openBreakScreen();
+              else endGame('🎉 期末考査 全3限完全制覇!! 赤点完全回避！', false);
+            } else {
+              endGame(`赤点確定… ${st.num}限：${st.name}が${st.passScore}点に届かなかった`, false);
+            }
+          } else {
+            endGame('🔔 自作テスト終了！結果と復習シートを確認しよう！', false);
+          }
+          return;
+        }
+      }
+
+      if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+      if (speedlineTimer > 0) speedlineTimer = Math.max(0, speedlineTimer - dt);
+      particles = particles.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 380 * dt; p.life -= dt; return p.life > 0; });
+      sweatDrops = sweatDrops.filter(d => { d.y += d.vy * dt; d.life -= dt; return d.life > 0; });
+
+      updateHUD();
+    }
+
+    function updateHUD() {
+      elStage.classList.remove('endless', 'custom', 'weakness');
+      if (state.mode === '3PERIOD') {
+        const st = PERIOD_STAGES[state.stageIdx];
+        elStage.textContent = `${st.num}限: ${st.name}`;
+        elScore.textContent = state.stageScore;
+        elPassMark.textContent = `/${st.passScore}点`;
+        elPassMark.classList.toggle('cleared', state.stageScore >= st.passScore);
+        elTimePrefix.textContent = '残り'; elTime.textContent = Math.ceil(state.timeLeft); elTimeUnit.textContent = '秒';
+      } else if (state.mode === 'CUSTOM') {
+        elStage.classList.add('custom');
+        elStage.textContent = `📚 自作対策 (警戒Lv.${state.alertLevel})`;
+        elScore.textContent = state.totalScore;
+        elPassMark.textContent = `点 (${state.totalSolved}問)`;
+        elPassMark.classList.add('cleared');
+        if (state.customStyle === 'TIMED') {
+          elTimePrefix.textContent = '残り'; elTime.textContent = Math.ceil(state.timeLeft); elTimeUnit.textContent = '秒';
+        } else {
+          elTimePrefix.textContent = '無限'; elTime.textContent = `Lv.${state.alertLevel}`; elTimeUnit.textContent = '';
+        }
+      } else if (state.mode === 'WEAKNESS') {
+        elStage.classList.add('weakness');
+        elStage.textContent = `🩹 弱点克服 (残${loadWeaknessList().length}問)`;
+        elScore.textContent = state.totalScore;
+        elPassMark.textContent = `点 (${state.totalSolved}問)`;
+        elPassMark.classList.add('cleared');
+        elTimePrefix.textContent = '克服'; elTime.textContent = `Lv.${state.alertLevel}`; elTimeUnit.textContent = '';
+      } else {
+        elStage.classList.add('endless');
+        elStage.textContent = `∞ エンドレス (警戒Lv.${state.alertLevel})`;
+        elScore.textContent = state.totalScore;
+        elPassMark.textContent = `点 (${state.totalSolved}問)`;
+        elPassMark.classList.add('cleared');
+        elTimePrefix.textContent = '無限'; elTime.textContent = `Lv.${state.alertLevel}`; elTimeUnit.textContent = '';
+      }
+
+      if (state.combo >= 2) { elComboBadge.classList.remove('hidden'); elCombo.textContent = state.combo; }
+      else elComboBadge.classList.add('hidden');
+      elNoiseBar.style.width = `${Math.min(100, state.noise)}%`;
+      elBpm.textContent = Math.round(state.bpm);
+      elBpmBadge.classList.toggle('danger', state.bpm >= 135);
+      elBpmHeart.style.transform = `scale(${1 + state.heartbeatPulse * 0.35})`;
+      elGuiltBar.style.width = `${Math.min(100, state.guilt)}%`;
+    }
+
+    /**
+     * =========================================================================
+     * 一人称・高精細日本の高校教室 Canvas 描画
+     * =========================================================================
+     */
+    function resizeCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      classCanvas.width = Math.floor(window.innerWidth * dpr);
+      classCanvas.height = Math.floor(window.innerHeight * dpr);
+      cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawJustRing(x, y, ratio, s) {
+      cctx.save();
+      const rad = (22 + Math.max(0, ratio) * 36) * s;
+      cctx.strokeStyle = '#fde047'; cctx.lineWidth = 4 * s; cctx.shadowColor = '#f59e0b'; cctx.shadowBlur = 14;
+      cctx.beginPath(); cctx.arc(x, y, rad, 0, Math.PI * 2); cctx.stroke();
+      cctx.fillStyle = '#fde047'; cctx.font = `900 ${Math.round(13 * s)}px sans-serif`; cctx.textAlign = 'center';
+      cctx.fillText('JUST!!', x, y - rad - 5 * s);
+      cctx.restore();
+    }
+
+    function drawClassroom() {
+      const w = window.innerWidth, h = window.innerHeight;
+      const s = Math.min(w / 1000, h / 620);
+      const floorY = h * 0.54;
+      const t = state.teacher;
+      const hasGlasses = countSkill('feint_glasses') > 0;
+
+      cctx.clearRect(0, 0, w, h);
+      cctx.save();
+
+      const zoom = 1 + state.peekLerp * 0.045;
+      const panX = state.peekLerp * w * 0.036;
+      const shakeX = shakeTimer > 0 ? (Math.random() - 0.5) * shakeMag : 0;
+      const shakeY = shakeTimer > 0 ? (Math.random() - 0.5) * shakeMag : 0;
+      cctx.translate(w * 0.5 + panX + shakeX, h * 0.38 + shakeY);
+      cctx.scale(zoom, zoom);
+      cctx.translate(-w * 0.5, -h * 0.38);
+
+      // 天井・壁・床
+      cctx.fillStyle = '#e7e0d0'; cctx.fillRect(-50, -50, w + 100, h * 0.13 + 50);
+      cctx.fillStyle = '#dfd5c0'; cctx.fillRect(0, h * 0.08, w, floorY - h * 0.08);
+      const floorGrad = cctx.createLinearGradient(0, floorY, 0, h);
+      floorGrad.addColorStop(0, '#c29b6e'); floorGrad.addColorStop(1, '#8c6239');
+      cctx.fillStyle = floorGrad; cctx.fillRect(-50, floorY, w + 100, h - floorY + 50);
+
+      // 左窓・カーテン・窓ガラス反射
+      const leftWallX = w * 0.15;
+      cctx.fillStyle = '#d6cbb5';
+      cctx.beginPath(); cctx.moveTo(-40, 0); cctx.lineTo(leftWallX, h * 0.08); cctx.lineTo(leftWallX, floorY); cctx.lineTo(-40, h * 0.8); cctx.closePath(); cctx.fill();
+
+      cctx.save();
+      cctx.beginPath(); cctx.moveTo(0, h * 0.11); cctx.lineTo(leftWallX * 0.92, h * 0.15); cctx.lineTo(leftWallX * 0.92, h * 0.46); cctx.lineTo(0, h * 0.53); cctx.closePath(); cctx.clip();
+      const skyGrad = cctx.createLinearGradient(0, h * 0.11, 0, h * 0.53);
+      skyGrad.addColorStop(0, '#7dd3fc'); skyGrad.addColorStop(1, '#e0f2fe');
+      cctx.fillStyle = skyGrad; cctx.fillRect(0, h * 0.1, leftWallX, h * 0.48);
+      cctx.fillStyle = '#4d7c0f'; cctx.beginPath(); cctx.arc(w * 0.03, h * 0.47, 30 * s, 0, Math.PI * 2); cctx.arc(w * 0.08, h * 0.49, 24 * s, 0, Math.PI * 2); cctx.fill();
+      if (t.windowGlint > 0.05) {
+        cctx.fillStyle = `rgba(15, 23, 42, ${0.42 * t.windowGlint})`; cctx.fillRect(0, h * 0.1, leftWallX, h * 0.48);
+        const gx = leftWallX * 0.46, gy = h * 0.30;
+        cctx.strokeStyle = `rgba(255, 255, 255, ${0.65 * t.windowGlint})`; cctx.lineWidth = 2 * s;
+        cctx.strokeRect(gx - 18 * s, gy - 6 * s, 14 * s, 9 * s); cctx.strokeRect(gx + 4 * s, gy - 6 * s, 14 * s, 9 * s);
+        cctx.fillStyle = t.goldenEyes ? '#facc15' : '#fde047'; cctx.shadowColor = '#facc15'; cctx.shadowBlur = 18;
+        cctx.fillRect(gx - 15 * s, gy - 4 * s, 9 * s, 5 * s); cctx.fillRect(gx + 6 * s, gy - 4 * s, 9 * s, 5 * s); cctx.shadowBlur = 0;
+      }
+      cctx.restore();
+      if (t.state === 'WINDOW_GLINT_WARN' && t.timer <= getJustWindow()) drawJustRing(leftWallX * 0.48, h * 0.30, t.timer / getJustWindow(), s);
+
+      const windWave = Math.sin(state.animTime * (t.curtainShake > 0 ? 22 : 2.4)) * (t.curtainShake > 0 ? 14 : 3.5) * s;
+      cctx.fillStyle = '#e7dcc8'; cctx.strokeStyle = '#b8a98e'; cctx.lineWidth = 2 * s;
+      cctx.beginPath(); cctx.moveTo(leftWallX * 0.72, h * 0.13); cctx.lineTo(leftWallX * 1.02, h * 0.14); cctx.lineTo(leftWallX * 1.02 + windWave, h * 0.48); cctx.lineTo(leftWallX * 0.66 + windWave, h * 0.49); cctx.closePath(); cctx.fill(); cctx.stroke();
+
+      if (t.state === 'CURTAIN_WIND_FAKE' && hasGlasses) {
+        cctx.fillStyle = '#34d399'; cctx.font = `900 ${Math.round(12 * s)}px sans-serif`; cctx.textAlign = 'center'; cctx.fillText('🍃 ただの風', leftWallX * 0.85, h * 0.25);
+      }
+      if (t.curtainPop > 0.04) {
+        const cx = leftWallX * (0.85 + t.curtainPop * 0.65), cy = h * 0.33;
+        cctx.save(); cctx.translate(cx, cy); cctx.scale(s * (0.9 + t.curtainPop * 0.45), s * (0.9 + t.curtainPop * 0.45));
+        cctx.strokeStyle = '#1e3a5f'; cctx.lineWidth = 13; cctx.lineCap = 'round';
+        cctx.beginPath(); cctx.moveTo(-18, 12); cctx.lineTo(-42, -26); cctx.moveTo(18, 12); cctx.lineTo(42, -26); cctx.stroke();
+        cctx.fillStyle = '#1e3a5f'; cctx.beginPath(); cctx.roundRect(-24, 4, 48, 56, 10); cctx.fill();
+        cctx.fillStyle = '#fde68a'; cctx.beginPath(); cctx.arc(0, -16, 20, 0, Math.PI * 2); cctx.fill();
+        cctx.fillStyle = '#292524'; cctx.beginPath(); cctx.arc(0, -21, 20, Math.PI, Math.PI * 2); cctx.fill();
+        if (t.goldenEyes) { cctx.fillStyle = '#facc15'; cctx.shadowColor = '#facc15'; cctx.shadowBlur = 16; cctx.fillRect(-10, -19, 6, 4); cctx.fillRect(4, -19, 6, 4); }
+        cctx.restore();
+      }
+      if (t.state === 'CURTAIN_RUSTLE' && t.timer <= getJustWindow()) drawJustRing(leftWallX * 0.95, h * 0.33, t.timer / getJustWindow(), s);
+
+      // 右引き戸＆無害ダミー
+      const rightWallX = w * 0.85;
+      cctx.fillStyle = '#d6cbb5';
+      cctx.beginPath(); cctx.moveTo(w + 40, 0); cctx.lineTo(rightWallX, h * 0.08); cctx.lineTo(rightWallX, floorY); cctx.lineTo(w + 40, h * 0.8); cctx.closePath(); cctx.fill();
+      if (t.doorOpen > 0.04) {
+        cctx.fillStyle = '#0f172a';
+        cctx.beginPath(); cctx.moveTo(rightWallX + w * 0.02, h * 0.13); cctx.lineTo(w + 10, h * 0.06); cctx.lineTo(w + 10, h * 0.65); cctx.lineTo(rightWallX + w * 0.02, floorY); cctx.closePath(); cctx.fill();
+        if (t.state === 'DOOR_SLIT_WARN' || t.state === 'DOOR_SLIT_PEEK') {
+          const ex = rightWallX + w * 0.032, ey = h * 0.31;
+          cctx.fillStyle = '#fde68a'; cctx.fillRect(ex - 6 * s, ey - 14 * s, 14 * s, 28 * s);
+          cctx.fillStyle = '#ffffff'; cctx.beginPath(); cctx.ellipse(ex + 1 * s, ey, 6 * s, 4 * s, 0, 0, Math.PI * 2); cctx.fill();
+          cctx.fillStyle = t.goldenEyes ? '#facc15' : '#0f172a'; cctx.beginPath(); cctx.arc(ex, ey, 3 * s, 0, Math.PI * 2); cctx.fill();
+        } else {
+          const dx = rightWallX + w * 0.055, dy = h * 0.33;
+          cctx.save(); cctx.translate(dx, dy); cctx.scale(s * (0.9 + t.doorOpen * 0.35), s * (0.9 + t.doorOpen * 0.35));
+          cctx.fillStyle = '#1e3a5f'; cctx.beginPath(); cctx.roundRect(-22, 14, 44, 62, 10); cctx.fill();
+          cctx.fillStyle = '#fde68a'; cctx.beginPath(); cctx.arc(0, -8, 20, 0, Math.PI * 2); cctx.fill();
+          cctx.fillStyle = '#292524'; cctx.beginPath(); cctx.arc(0, -13, 20, Math.PI, Math.PI * 2); cctx.fill();
+          if (t.goldenEyes && t.state === 'DOOR_PEEK') { cctx.fillStyle = '#facc15'; cctx.shadowColor = '#facc15'; cctx.shadowBlur = 16; cctx.fillRect(-10, -11, 6, 4); cctx.fillRect(4, -11, 6, 4); }
+          cctx.restore();
+        }
+      }
+
+      const slideShift = t.doorOpen * w * 0.095;
+      cctx.fillStyle = '#a17347'; cctx.strokeStyle = '#5c3a1c'; cctx.lineWidth = 3 * s;
+      cctx.beginPath(); cctx.moveTo(rightWallX + w * 0.02 + slideShift, h * 0.13); cctx.lineTo(w + 15 + slideShift, h * 0.06); cctx.lineTo(w + 15 + slideShift, h * 0.65); cctx.lineTo(rightWallX + w * 0.02 + slideShift, floorY); cctx.closePath(); cctx.fill(); cctx.stroke();
+
+      cctx.save();
+      cctx.beginPath(); cctx.moveTo(rightWallX + w * 0.035 + slideShift, h * 0.21); cctx.lineTo(w * 0.99 + slideShift, h * 0.16); cctx.lineTo(w * 0.99 + slideShift, h * 0.42); cctx.lineTo(rightWallX + w * 0.035 + slideShift, h * 0.43); cctx.closePath();
+      cctx.fillStyle = '#e2e8f0'; cctx.fill(); cctx.stroke(); cctx.clip();
+      if (t.state === 'DOOR_SHADOW') {
+        const sx = rightWallX + w * 0.035 + t.doorShadowX * w * 0.11;
+        cctx.fillStyle = 'rgba(15, 23, 42, 0.72)'; cctx.beginPath(); cctx.arc(sx, h * 0.30, 14 * s, 0, Math.PI * 2); cctx.fill(); cctx.fillRect(sx - 16 * s, h * 0.32, 32 * s, 48 * s);
+      } else if (t.state === 'HALL_DUMMY_PASS') {
+        const dx = rightWallX + w * 0.02 + t.dummyPos * w * 0.14;
+        if (t.dummyType === 'CAT') { cctx.font = `${Math.round(22 * s)}px sans-serif`; cctx.fillText('🐈', dx - 10 * s, h * 0.35); }
+        else if (t.dummyType === 'CLUB') { cctx.fillStyle = '#0ea5e9'; cctx.fillRect(dx - 20 * s, h * 0.31, 40 * s, 45 * s); cctx.fillStyle = '#fed7aa'; cctx.beginPath(); cctx.arc(dx, h * 0.27, 12 * s, 0, Math.PI * 2); cctx.fill(); }
+        else { cctx.fillStyle = '#475569'; cctx.fillRect(dx - 15 * s, h * 0.32, 30 * s, 45 * s); cctx.fillStyle = '#fed7aa'; cctx.beginPath(); cctx.arc(dx, h * 0.28, 12 * s, 0, Math.PI * 2); cctx.fill(); cctx.fillStyle = '#0284c7'; cctx.fillRect(dx - 13 * s, h * 0.24, 26 * s, 6 * s); }
+      }
+      cctx.restore();
+      if (t.state === 'HALL_DUMMY_PASS' && hasGlasses) {
+        cctx.fillStyle = '#34d399'; cctx.font = `900 ${Math.round(12 * s)}px sans-serif`; cctx.textAlign = 'center'; cctx.fillText('✓ 安全ダミー', rightWallX + w * 0.08, h * 0.20);
+      }
+
+      // 正面黒板
+      const bbX = w * 0.20, bbY = h * 0.15, bbW = w * 0.56, bbH = h * 0.27;
+      cctx.fillStyle = '#1e4d38'; cctx.strokeStyle = '#92623a'; cctx.lineWidth = 5 * s;
+      cctx.fillRect(bbX, bbY, bbW, bbH); cctx.strokeRect(bbX, bbY, bbW, bbH);
+
+      cctx.textAlign = 'center';
+      cctx.fillStyle = 'rgba(255, 255, 255, 0.94)'; cctx.font = `900 ${Math.round(19 * s)}px sans-serif`;
+      let bbTitle = `エンドレス補習（警戒Lv.${state.alertLevel}）`;
+      if (state.mode === '3PERIOD') bbTitle = `期末考査 ${PERIOD_STAGES[state.stageIdx].num}限：${PERIOD_STAGES[state.stageIdx].name}`;
+      else if (state.mode === 'CUSTOM') bbTitle = `自作テスト対策考査（警戒Lv.${state.alertLevel}）`;
+      else if (state.mode === 'WEAKNESS') bbTitle = `弱点克服・追試テスト（残${loadWeaknessList().length}問）`;
+      cctx.fillText(bbTitle, w * 0.48, bbY + bbH * 0.38);
+
+      cctx.fillStyle = 'rgba(254, 202, 202, 0.95)'; cctx.font = `800 ${Math.round(12 * s)}px sans-serif`;
+      const lvLabel = state.diffMode === 'AUTO' ? `AI適応 Lv.${state.currentAdaptiveLv}` : `固定 Lv.${state.diffMode}`;
+      const bbSub = state.mode === '3PERIOD' ? `目標 ${PERIOD_STAGES[state.stageIdx].passScore}点以上 ／ ${lvLabel}` : `現在 ${state.totalSolved}問正解 ／ ${lvLabel}`;
+      cctx.fillText(bbSub, w * 0.48, bbY + bbH * 0.64);
+
+      if (isListeningStage()) {
+        cctx.strokeStyle = state.listeningActive ? '#34d399' : '#f87171'; cctx.lineWidth = 2.5 * s; cctx.beginPath();
+        for (let i = 0; i <= 24; i++) {
+          const wx = bbX + bbW * 0.25 + (i / 24) * bbW * 0.5;
+          const amp = state.listeningActive ? Math.sin(state.animTime * 16 + i * 0.8) * 9 * s : 0;
+          if (i === 0) cctx.moveTo(wx, bbY + bbH * 0.84 + amp); else cctx.lineTo(wx, bbY + bbH * 0.84 + amp);
+        }
+        cctx.stroke();
+      }
+      cctx.fillStyle = 'rgba(255, 255, 255, 0.72)'; cctx.font = `700 ${Math.round(11 * s)}px sans-serif`; cctx.textAlign = 'left';
+      cctx.fillText('12月11日(金)  日直：佐藤・鈴木', bbX + 12 * s, bbY + bbH - 10 * s);
+
+      // 時計・額縁・スピーカー・教壇
+      const clkX = w * 0.48, clkY = h * 0.10, clkR = 18 * s;
+      cctx.fillStyle = '#ffffff'; cctx.strokeStyle = '#334155'; cctx.lineWidth = 3 * s;
+      cctx.beginPath(); cctx.arc(clkX, clkY, clkR, 0, Math.PI * 2); cctx.fill(); cctx.stroke();
+      const minAng = -Math.PI / 2 + (isTimedMode() ? (1 - state.timeLeft / 55) : (state.animTime * 0.05)) * Math.PI * 2;
+      cctx.strokeStyle = '#0f172a'; cctx.lineWidth = 2.5 * s;
+      cctx.beginPath(); cctx.moveTo(clkX, clkY); cctx.lineTo(clkX + Math.cos(minAng) * clkR * 0.72, clkY + Math.sin(minAng) * clkR * 0.72); cctx.stroke();
+
+      cctx.fillStyle = '#fef3c7'; cctx.strokeStyle = '#78350f'; cctx.lineWidth = 2.5 * s;
+      cctx.fillRect(w * 0.61, h * 0.075, 52 * s, 32 * s); cctx.strokeRect(w * 0.61, h * 0.075, 52 * s, 32 * s);
+      cctx.fillStyle = '#1e293b'; cctx.font = `900 ${Math.round(10 * s)}px serif`; cctx.textAlign = 'center';
+      cctx.fillText('自主自律', w * 0.61 + 26 * s, h * 0.075 + 20 * s);
+      cctx.fillStyle = '#94a3b8'; cctx.fillRect(w * 0.70, h * 0.08, 26 * s, 21 * s);
+      cctx.fillStyle = '#b48352'; cctx.strokeStyle = '#6b4423'; cctx.lineWidth = 2.5 * s;
+      cctx.fillRect(w * 0.40, floorY - 42 * s, w * 0.16, 42 * s); cctx.strokeRect(w * 0.40, floorY - 42 * s, w * 0.16, 42 * s);
+
+      drawTeacher(w, h, s, floorY, hasGlasses);
+
+      if (t.upsideDrop > 0.04) {
+        const ux = t.upsideSide === 'RIGHT' ? w * 0.87 : w * 0.13, uy = h * (0.05 + t.upsideDrop * 0.15);
+        cctx.save(); cctx.translate(ux, uy); cctx.scale(s * 1.15, -s * 1.15);
+        cctx.fillStyle = '#1e3a5f'; cctx.beginPath(); cctx.roundRect(-22, -12, 44, 48, 10); cctx.fill();
+        cctx.fillStyle = '#fde68a'; cctx.beginPath(); cctx.arc(0, -24, 21, 0, Math.PI * 2); cctx.fill();
+        cctx.fillStyle = '#292524'; cctx.beginPath(); cctx.arc(0, -29, 21, Math.PI, Math.PI * 2); cctx.fill();
+        if (t.goldenEyes) { cctx.fillStyle = '#facc15'; cctx.shadowColor = '#facc15'; cctx.shadowBlur = 16; cctx.fillRect(-10, -26, 6, 4); cctx.fillRect(4, -26, 6, 4); }
+        cctx.restore();
+      }
+      if (t.state === 'UPSIDE_WARN' && t.timer <= getJustWindow()) drawJustRing(t.upsideSide === 'RIGHT' ? w * 0.87 : w * 0.13, h * 0.16, t.timer / getJustWindow(), s);
+
+      // 左隣の秀才
+      cctx.save(); cctx.translate(w * 0.09, floorY - 12 * s);
+      cctx.fillStyle = '#1e293b'; cctx.beginPath(); cctx.roundRect(-24 * s, 0, 48 * s, 50 * s, 10 * s); cctx.fill();
+      cctx.fillStyle = '#fed7aa'; cctx.beginPath(); cctx.arc(0, -16 * s, 17 * s, 0, Math.PI * 2); cctx.fill();
+      cctx.fillStyle = '#0f172a'; cctx.beginPath(); cctx.arc(0, -20 * s, 17 * s, Math.PI, Math.PI * 2); cctx.fill();
+      cctx.restore();
+
+      const shadowAlpha = Math.max(0, (t.patrolApproach - 0.12) * 0.72);
+      if (shadowAlpha > 0.01) {
+        cctx.fillStyle = `rgba(2, 6, 23, ${shadowAlpha.toFixed(3)})`;
+        cctx.beginPath(); cctx.ellipse(w * t.patrolX, h * 0.56, 220 * s * t.patrolApproach, 130 * s, 0, 0, Math.PI * 2); cctx.fill();
+      }
+      cctx.restore();
+
+      if (speedlineTimer > 0) {
+        cctx.save(); cctx.strokeStyle = 'rgba(255, 255, 255, 0.55)'; cctx.lineWidth = 3;
+        for (let i = 0; i < 22; i++) {
+          const ang = (i / 22) * Math.PI * 2 + state.animTime * 2;
+          cctx.beginPath();
+          cctx.moveTo(w * 0.5 + Math.cos(ang) * w * 0.26, h * 0.4 + Math.sin(ang) * h * 0.26);
+          cctx.lineTo(w * 0.5 + Math.cos(ang) * w * 0.75, h * 0.4 + Math.sin(ang) * h * 0.75);
+          cctx.stroke();
+        }
+        cctx.restore();
+      }
+      for (const p of particles) { cctx.globalAlpha = Math.max(0, p.life / p.maxLife); cctx.fillStyle = p.color; cctx.fillRect(p.x, p.y, p.size, p.size); }
+      cctx.globalAlpha = 1;
+      for (const d of sweatDrops) { cctx.fillStyle = 'rgba(125, 211, 252, 0.78)'; cctx.beginPath(); cctx.arc(d.x, d.y, 4, 0, Math.PI * 2); cctx.fill(); }
+    }
+
+    function drawTeacher(w, h, s, floorY, hasGlasses) {
+      const t = state.teacher;
+      if (t.state === 'DOOR_SHADOW' || t.state === 'DOOR_WARN' || t.state === 'DOOR_PEEK' || t.state === 'DOOR_SLIT_WARN' || t.state === 'DOOR_SLIT_PEEK' || t.state === 'DOOR_MULTI_WAIT' || t.state === 'CURTAIN_RUSTLE' || t.state === 'CURTAIN_POP' || t.state === 'UPSIDE_WARN' || t.state === 'UPSIDE_PEEK') {
+        if ((t.state === 'DOOR_WARN' || t.state === 'DOOR_SLIT_WARN') && t.timer <= getJustWindow()) drawJustRing(w * 0.88, h * 0.33, t.timer / getJustWindow(), s);
+        return;
+      }
+      if (t.state === 'PATROL_SIT' || t.state === 'PATROL_DOZE' || t.state === 'PATROL_SUDDEN_WARN' || t.state === 'PATROL_SUDDEN_STARE') {
+        const sx = w * 0.73, sy = floorY - 18 * s;
+        cctx.save(); cctx.translate(sx, sy); cctx.scale(s * (1.3 + t.sitTurn * 0.4), s * (1.3 + t.sitTurn * 0.4));
+        cctx.fillStyle = t.goldenEyes ? '#7f1d1d' : '#1e3a5f'; cctx.beginPath(); cctx.roundRect(-26, 0, 52, 56, 10); cctx.fill();
+        cctx.fillStyle = '#fde68a'; cctx.beginPath(); cctx.arc(0, -18, 21, 0, Math.PI * 2); cctx.fill();
+        cctx.fillStyle = '#292524'; cctx.beginPath(); cctx.arc(0, -24, 21, Math.PI, Math.PI * 2); cctx.fill();
+        if (t.goldenEyes) { cctx.fillStyle = '#facc15'; cctx.shadowColor = '#facc15'; cctx.shadowBlur = 18; cctx.fillRect(-11, -21, 7, 4); cctx.fillRect(4, -21, 7, 4); }
+        else if (t.state === 'PATROL_DOZE') {
+          cctx.fillStyle = 'rgba(186, 230, 253, 0.85)'; cctx.beginPath(); cctx.arc(10, -14, 7 + Math.sin(state.animTime * 4) * 3, 0, Math.PI * 2); cctx.fill();
+          cctx.fillStyle = '#7dd3fc'; cctx.font = '900 15px sans-serif'; cctx.textAlign = 'center'; cctx.fillText('Zzz…', 22, -40);
+        } else { cctx.fillStyle = '#cbd5e1'; cctx.font = '800 12px sans-serif'; cctx.textAlign = 'center'; cctx.fillText('📝 採点中…', 0, -44); }
+        cctx.restore();
+        if (t.state === 'PATROL_SUDDEN_WARN' && t.timer <= getJustWindow()) drawJustRing(sx, sy - 20 * s, t.timer / getJustWindow(), s);
+        return;
+      }
+
+      const app = t.patrolApproach;
+      const tx = w * (app > 0.05 ? t.patrolX : t.x) + (t.shoulderTwitch > 0 ? Math.sin(state.animTime * 45) * 4 * s : 0);
+      const crouchY = (t.state === 'CHALK_DROP_FEINT') ? Math.sin(t.chalkDropY * Math.PI) * 38 * s : 0;
+      const ty = (floorY - 96 * s) + app * (86 * s) + crouchY + (app > 0.05 ? Math.sin(state.animTime * 11) * 5 * s : 0);
+      const scale = s * (1 + app * 0.72);
+
+      if (t.state === 'SCAN_SWEEP') {
+        cctx.save(); cctx.translate(tx, ty - 20 * scale);
+        const coneLen = h * 0.65, ang = Math.PI / 2 - t.scanAngle;
+        const grad = cctx.createRadialGradient(0, 0, 10, 0, 0, coneLen);
+        grad.addColorStop(0, 'rgba(239, 68, 68, 0.58)'); grad.addColorStop(1, 'rgba(239, 68, 68, 0.04)');
+        cctx.fillStyle = grad; cctx.beginPath(); cctx.moveTo(0, 0); cctx.arc(0, 0, coneLen, ang - 0.14, ang + 0.14); cctx.closePath(); cctx.fill();
+        cctx.restore();
+      }
+
+      cctx.save(); cctx.translate(tx, ty); cctx.scale(scale, scale);
+      cctx.fillStyle = '#475569'; cctx.fillRect(-19, 54, 38, 54);
+      cctx.fillStyle = t.goldenEyes ? '#7f1d1d' : '#1e3a5f'; cctx.beginPath(); cctx.roundRect(-27, 0, 54, 58, 12); cctx.fill();
+      cctx.fillStyle = '#f8fafc'; cctx.beginPath(); cctx.moveTo(-9, 0); cctx.lineTo(9, 0); cctx.lineTo(0, 28); cctx.closePath(); cctx.fill();
+      cctx.fillStyle = '#fde68a'; cctx.beginPath(); cctx.arc(0, -20, 20, 0, Math.PI * 2); cctx.fill();
+      cctx.fillStyle = '#292524';
+      const facingBack = (t.state === 'SAFE' || t.state === 'SHOULDER_FEINT' || t.state === 'CHALK_DROP_FEINT' || t.state === 'WINDOW_GLINT_WARN' || t.state === 'WINDOW_GLINT_LOOK' || t.state === 'HALL_DUMMY_PASS' || t.state === 'CURTAIN_WIND_FAKE') && app < 0.1 && state.feverTimer <= 0;
+      if (facingBack) { cctx.beginPath(); cctx.arc(0, -21, 21, Math.PI * 0.82, Math.PI * 2.18); cctx.fill(); }
+      else {
+        cctx.beginPath(); cctx.arc(0, -25, 20, Math.PI, Math.PI * 2); cctx.fill();
+        cctx.strokeStyle = '#1e293b'; cctx.lineWidth = 2; cctx.strokeRect(-12, -23, 9, 6); cctx.strokeRect(3, -23, 9, 6);
+        if (t.goldenEyes || t.state === 'SCAN_SWEEP') { cctx.fillStyle = '#facc15'; cctx.shadowColor = '#facc15'; cctx.shadowBlur = 16; cctx.fillRect(-11, -22, 7, 4); cctx.fillRect(4, -22, 7, 4); }
+        else { cctx.fillStyle = '#1e293b'; cctx.beginPath(); cctx.arc(-7.5, -20, 2, 0, Math.PI * 2); cctx.arc(7.5, -20, 2, 0, Math.PI * 2); cctx.fill(); }
+      }
+      cctx.textAlign = 'center';
+      if (state.feverTimer > 0) { cctx.fillStyle = '#fde047'; cctx.font = '900 14px sans-serif'; cctx.fillText('☺ 真面目だな…', 0, -46); }
+      else if (t.state === 'SHOULDER_FEINT' && hasGlasses) { cctx.fillStyle = '#34d399'; cctx.font = '900 13px sans-serif'; cctx.fillText('✓ フェイント！', 0, -46); }
+      else if (t.state === 'CHALK_DROP_FEINT') { cctx.fillStyle = '#fde047'; cctx.font = '900 13px sans-serif'; cctx.fillText('おっとチョークが…', 0, -46); }
+      else if (t.state === 'CHALK_WARN' || t.state === 'PATROL_UTURN_WARN') { cctx.fillStyle = '#fbbf24'; cctx.font = '900 22px sans-serif'; cctx.fillText('ん…？', 0, -46); }
+      cctx.restore();
+      if ((t.state === 'CHALK_WARN' || t.state === 'PATROL_UTURN_WARN') && t.timer <= getJustWindow()) drawJustRing(tx, ty - 20 * scale, t.timer / getJustWindow(), s);
+    }
+
+    /**
+     * =========================================================================
+     * 自作問題エディタ・CSV取り込み・JSON入出力
+     * =========================================================================
+     */
+    function setEditorMsg(text, isErr = false) {
+      const el = document.getElementById('editor-msg');
+      el.textContent = text;
+      el.classList.toggle('err', isErr);
+    }
+
+    function renderCustomList() {
+      const list = loadCustomQuestions();
+      document.getElementById('ed-list-count').textContent = `登録済み: ${list.length}問`;
+      const wrap = document.getElementById('custom-q-list');
+      wrap.innerHTML = '';
+      if (list.length === 0) {
+        wrap.innerHTML = '<div style="font-size:11.5px; color:#64748b; text-align:center; padding:12px;">まだ自作問題がありません。上から追加するか、CSVタブで一括登録してください。</div>';
+        return;
+      }
+      list.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'custom-item';
+        const ansChar = ['A', 'B', 'C', 'D'][item.ans] || 'A';
+        row.innerHTML = `
+          <div style="flex:1;">
+            <span style="color:#7dd3fc; font-weight:900;">[${item.subject} / Lv.${item.level}]</span>
+            <span style="color:#f8fafc; font-weight:800;">${item.q}</span>
+            <span style="color:#fde047; font-size:10.5px;"> (正解:${ansChar})</span>
+          </div>
+          <button class="btn-mini danger" data-del="${idx}">削除</button>
+        `;
+        row.querySelector('[data-del]').addEventListener('click', () => {
+          const cur = loadCustomQuestions();
+          cur.splice(idx, 1);
+          saveCustomQuestions(cur);
+          renderCustomList();
+          setEditorMsg('問題を1件削除しました。');
+        });
+        wrap.appendChild(row);
+      });
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    /**
+     * =========================================================================
+     * 画面遷移（スタート・休み時間・リザルト＋復習シート）
+     * =========================================================================
+     */
+    function syncMuteUI() {
+      btnMute.textContent = sfx.muted ? '🔇 無音' : '🔊 音ON';
+      btnTitleSound.textContent = sfx.muted ? '🔇 無音モード（クリックで音ON）' : '🔊 音ON（無音の恐怖・推奨）';
+      btnTitleSound.classList.toggle('muted', sfx.muted);
+    }
+
+    function renderSkillsBar() {
+      elSkillsBar.innerHTML = '';
+      const counts = {};
+      state.skills.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
+      Object.keys(counts).forEach(id => {
+        const sk = BUILD_SKILLS.find(b => b.id === id);
+        if (sk) {
+          const div = document.createElement('div');
+          div.className = 'skill-chip';
+          div.textContent = `${sk.icon} ${sk.name}${counts[id] > 1 ? ` x${counts[id]}` : ''}`;
+          elSkillsBar.appendChild(div);
+        }
+      });
+    }
+
+    function startNewRun(mode) {
+      const msgEl = document.getElementById('title-inline-msg');
+      msgEl.textContent = '';
+      if (mode === 'CUSTOM' && loadCustomQuestions().length === 0) {
+        msgEl.textContent = '⚠️ 自作問題が0問です。「📝 自作問題・テスト対策」から問題を追加してください。';
+        msgEl.classList.add('err');
+        return;
+      }
+      if (mode === 'WEAKNESS' && loadWeaknessList().length === 0) {
+        msgEl.textContent = '⚠️ 弱点リストが空です！まずは通常モードをプレイしてみてください。';
+        msgEl.classList.add('err');
+        return;
+      }
+
+      sfx.init();
+      if (!sfx.muted) sfx.playPaper();
+
+      state.mode = mode;
+      state.stageIdx = 0;
+      state.alertLevel = 1;
+      state.currentAdaptiveLv = state.rating >= 58 ? 3 : (state.rating <= 44 ? 1 : 2);
+      state.recentPerf = [];
+      state.totalScore = 0;
+      state.selfCorrectCount = 0;
+      state.cheatCorrectCount = 0;
+      state.totalSolved = 0;
+      state.sheetNum = 1;
+      state.sheetSolved = 0;
+      state.justCount = 0;
+      state.guilt = 0;
+      state.maxBpm = 72;
+      state.skills = [];
+      state.sessionReview = [];
+      state.quiz.usedIds.clear();
+      renderSkillsBar();
+
+      titleScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      breakScreen.classList.add('hidden');
+      startStage(0);
+    }
+
+    function startStage(idx) {
+      state.stageIdx = idx;
+      if (state.mode === '3PERIOD') {
+        const st = PERIOD_STAGES[idx];
+        state.timeLeft = st.duration;
+        elMySheetTitle.textContent = `令和8年度 2学期 期末考査 計算メモ・解答用紙（${st.name}）`;
+      } else {
+        state.timeLeft = 55.0;
+        elMySheetTitle.textContent = `令和8年度 テスト対策 計算メモ・解答用紙`;
+      }
+      state.phase = 'PLAYING';
+      state.stageScore = 0; state.combo = 0; state.isHiding = false; state.noise = 0;
+      state.pencilSfxAccum = 0; state.feverTimer = 0; state.hitStopTimer = 0;
+      state.bpm = 72; state.isSilentTerror = false; state.wasSilentTerror = false;
+      state.listeningActive = true; state.listeningTimer = 6.0;
+      state.quiz.eraserLockTimer = 0;
+      elEraserOverlay.classList.remove('active');
+      hideInputs.shift = false; hideInputs.space = false; hideInputs.keyZ = false; hideInputs.pointer = false;
+      sfx.setPatrolDrone(false);
+
+      state.teacher = {
+        x: 0.54, dir: -1, speed: 0.055, state: 'SAFE', timer: 2.2, maxTimer: 2.2,
+        goldenEyes: false, evalDone: false, chalkDropY: 0, shoulderTwitch: 0,
+        doorOpen: 0, doorSlit: false, doorShadowX: -0.2, doorMultiLeft: 0,
+        curtainShake: 0, curtainPop: 0, upsideSide: 'RIGHT', upsideDrop: 0,
+        scanAngle: -0.68, scanDir: 1, patrolX: 0.50, patrolDir: 1, patrolApproach: 0,
+        patrolCycles: 0, patrolUTurnDone: false, sitTurn: 0, footstepAccum: 0,
+        windowGlint: 0, dummyType: 'JANITOR', dummyPos: -0.2
+      };
+
+      elMonologueLayer.innerHTML = '';
+      elDeskWrap.classList.remove('hiding-border', 'fever-border');
+      elMySheet.classList.remove('active');
+      elClosePressure.style.opacity = '0';
+      elDarkTerror.classList.remove('active');
+      btnHide.classList.remove('active', 'just-ready');
+      breakScreen.classList.add('hidden');
+
+      loadNextQuestion();
+      resizeCanvases();
+      updateHUD();
+    }
+
+    function openBreakScreen() {
+      state.phase = 'BREAK'; state.isHiding = false;
+      sfx.setTinnitus(false); sfx.setPatrolDrone(false);
+      elClosePressure.style.opacity = '0'; elDarkTerror.classList.remove('active'); elStageStatusBanner.style.display = 'none';
+
+      if (state.mode === '3PERIOD') {
+        const cur = PERIOD_STAGES[state.stageIdx], next = PERIOD_STAGES[state.stageIdx + 1];
+        document.getElementById('break-title').textContent = `${cur.num}限：${cur.name} クリア！（${state.stageScore}点）`;
+        document.getElementById('break-next-info').textContent = `次は ${next.num}限：${next.name}（目標${next.passScore}点）— 準備ビルドを1つ選べ！`;
+      } else {
+        document.getElementById('break-title').textContent = `${state.totalSolved}問正解達成！（警戒Lv.${state.alertLevel}）`;
+        document.getElementById('break-next-info').textContent = `準備ビルドを1つ選んで続行！`;
+      }
+
+      const pool = BUILD_SKILLS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+      const container = document.getElementById('build-cards');
+      container.innerHTML = '';
+      pool.forEach(sk => {
+        const card = document.createElement('button');
+        card.className = 'build-card';
+        card.innerHTML = `<div class="build-icon">${sk.icon}</div><div class="build-name">${sk.name}</div><div class="build-desc">${sk.desc}</div>`;
+        card.addEventListener('click', () => {
+          sfx.playCorrect(true); state.skills.push(sk.id); renderSkillsBar();
+          if (state.mode === '3PERIOD') startStage(state.stageIdx + 1);
+          else { state.phase = 'PLAYING'; breakScreen.classList.add('hidden'); loadNextQuestion(); updateHUD(); }
+        });
+        container.appendChild(card);
+      });
+      breakScreen.classList.remove('hidden');
+    }
+
+    function endGame(reason, busted) {
+      state.phase = 'RESULT'; state.isHiding = false;
+      sfx.setTinnitus(false); sfx.setPatrolDrone(false);
+      elClosePressure.style.opacity = '0'; elDarkTerror.classList.remove('active'); elStageStatusBanner.style.display = 'none';
+
+      const clearedAll = (state.mode === '3PERIOD') && !busted && state.stageIdx === PERIOD_STAGES.length - 1 && state.stageScore >= PERIOD_STAGES[state.stageIdx].passScore;
+      const rank = state.mode === '3PERIOD' ? calc3PeriodRank(state.totalScore, clearedAll) : `Lv.${state.alertLevel}`;
+      const isNewRecord = saveHighScores(state.mode, state.totalScore, state.mode === '3PERIOD' ? rank : state.totalSolved);
+
+      let guiltTitle = '良心に苛まれる赤点回避者';
+      if (busted) guiltTitle = '【生徒指導室行き】先生との1対1心理戦に敗北…';
+      else if (clearedAll && state.guilt <= 20) guiltTitle = '【奇跡の秀才】ほぼ自力で全3限突破！';
+      else if (clearedAll && state.guilt >= 70) guiltTitle = '【背徳のカンニングマスター】全3限完全制覇！';
+      else if (clearedAll) guiltTitle = '【伝説の期末考査サバイバー】全3限突破！';
+      else if (state.mode === 'CUSTOM' || state.mode === 'WEAKNESS') guiltTitle = '【テスト対策完了】復習シートで弱点を定着させよう！';
+      else guiltTitle = '【赤点確定】あと一歩届かなかった…';
+
+      const elReason = document.getElementById('res-reason');
+      elReason.textContent = reason;
+      elReason.style.background = (!busted && (clearedAll || state.mode !== '3PERIOD')) ? '#059669' : '#e11d48';
+      document.getElementById('res-new-record').classList.toggle('hidden', !isNewRecord);
+      document.getElementById('res-guilt-title').textContent = guiltTitle;
+      document.getElementById('res-score-label').textContent = state.mode === '3PERIOD' ? '3科目 総合得点' : '獲得スコア';
+      document.getElementById('res-score').textContent = `${state.totalScore}点`;
+      document.getElementById('res-rank-label').textContent = state.mode === '3PERIOD' ? '評価ランク' : '到達警戒Lv';
+      document.getElementById('res-rank').textContent = rank;
+      document.getElementById('res-rating').textContent = state.rating.toFixed(1);
+      document.getElementById('res-self-cheat').textContent = `自力${state.selfCorrectCount} / 盗見${state.cheatCorrectCount}`;
+      document.getElementById('res-max-bpm').textContent = `${Math.round(state.maxBpm)} BPM`;
+      document.getElementById('res-guilt-pct').textContent = `${Math.round(state.guilt)}%`;
+      document.getElementById('res-just-count').textContent = `${state.justCount}回`;
+
+      // 復習シート構築
+      document.getElementById('res-review-count').textContent = state.sessionReview.length;
+      const revList = document.getElementById('res-review-list');
+      revList.innerHTML = '';
+      if (state.sessionReview.length === 0) {
+        revList.innerHTML = '<div style="text-align:center; color:#34d399; padding:14px; font-weight:900;">🎉 間違い・カンニング依存なし！完璧な自力解答でした！</div>';
+      } else {
+        state.sessionReview.forEach(item => {
+          const q = item.qObj;
+          const card = document.createElement('div');
+          card.className = 'review-card' + (item.reason === 'CHEAT' ? ' cheated' : '');
+          const badge = item.reason === 'WRONG' ? '❌ 誤答' : '👀 カンニング依存';
+          card.innerHTML = `
+            <div style="font-weight:900; color:${item.reason === 'WRONG' ? '#fda4af' : '#d8b4fe'}; margin-bottom:2px;">
+              ${badge} [${q.subject} / Lv.${q.level}]
+            </div>
+            <div style="font-weight:800; color:#f8fafc; margin-bottom:3px;">Q. ${q.q}</div>
+            <div style="color:#34d399; font-weight:900;">正解：${q.choices[q.ans]}</div>
+            ${q.tip ? `<div style="color:#cbd5e1; font-size:11px; margin-top:2px;">💡 解説：${q.tip}</div>` : ''}
+          `;
+          revList.appendChild(card);
+        });
+      }
+
+      // サマリータブを初期表示
+      document.getElementById('res-tab-summary-btn').classList.add('active');
+      document.getElementById('res-tab-review-btn').classList.remove('active');
+      document.getElementById('res-panel-summary').classList.remove('hidden');
+      document.getElementById('res-panel-review').classList.add('hidden');
+      document.getElementById('res-share-msg').textContent = '';
+
+      // SNSシェア用テキスト生成
+      const modeNameMap = {
+        '3PERIOD': '3限モード（期末考査）',
+        'ENDLESS': 'エンドレスモード',
+        'CUSTOM': '自作テスト対策モード',
+        'WEAKNESS': '弱点克服モード'
+      };
+      const shareUrl = window.location.href.startsWith('http') ? `\n${window.location.href}` : '';
+      state.lastShareText = `【ジャスト・カンニング】${modeNameMap[state.mode] || ''}\n得点：${state.totalScore}点（評価：${rank}）\n推定偏差値：${state.rating.toFixed(1)} ／ 最大心拍：${Math.round(state.maxBpm)}BPM\n称号：${guiltTitle}\n#ジャストカンニング #テスト対策ゲーム${shareUrl}`;
+
+      resultScreen.classList.remove('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * イベントリスナー登録
+     * =========================================================================
+     */
+    // 遊び方ガイド・プライバシーポリシーモーダル開閉
+    const guideModal = document.getElementById('guide-modal');
+    const privacyModal = document.getElementById('privacy-modal');
+    document.getElementById('btn-open-guide').addEventListener('click', () => { guideModal.classList.remove('hidden'); });
+    document.getElementById('btn-close-guide').addEventListener('click', () => { guideModal.classList.add('hidden'); });
+    document.getElementById('btn-open-privacy').addEventListener('click', () => { privacyModal.classList.remove('hidden'); });
+    document.getElementById('btn-close-privacy').addEventListener('click', () => { privacyModal.classList.add('hidden'); });
+
+    // リザルトSNSシェア＆結果コピー
+    document.getElementById('btn-share-x').addEventListener('click', () => {
+      const intentUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(state.lastShareText);
+      window.open(intentUrl, '_blank', 'noopener,noreferrer');
+    });
+    document.getElementById('btn-share-copy').addEventListener('click', () => {
+      const ok = copyTextFallback(state.lastShareText);
+      const msgEl = document.getElementById('res-share-msg');
+      msgEl.textContent = ok ? '📋 結果をクリップボードにコピーしました！LINEやDiscordに貼れます。' : 'コピーに失敗しました。';
+      msgEl.classList.toggle('err', !ok);
+    });
+
+    // 難易度切替
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.diffMode = btn.dataset.diff;
+      });
+    });
+
+    // エディタ開閉＆タブ切替
+    document.getElementById('btn-open-editor').addEventListener('click', () => {
+      renderCustomList();
+      setEditorMsg('');
+      editorModal.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-editor').addEventListener('click', () => {
+      editorModal.classList.add('hidden');
+      refreshTitleBadges();
+    });
+    document.getElementById('sel-custom-style').addEventListener('change', e => {
+      state.customStyle = e.target.value;
+      refreshTitleBadges();
+    });
+
+    editorModal.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        editorModal.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['tab-add', 'tab-csv', 'tab-json'].forEach(id => {
+          document.getElementById(id).classList.toggle('hidden', id !== btn.dataset.tab);
+        });
+        setEditorMsg('');
+      });
+    });
+
+    // 問題手動追加
+    document.getElementById('btn-add-q').addEventListener('click', () => {
+      const subj = document.getElementById('ed-subj').value.trim() || '自作';
+      const level = parseInt(document.getElementById('ed-lv').value, 10) || 2;
+      const q = document.getElementById('ed-q').value.trim();
+      const c0 = document.getElementById('ed-c0').value.trim();
+      const c1 = document.getElementById('ed-c1').value.trim();
+      const c2 = document.getElementById('ed-c2').value.trim();
+      const c3 = document.getElementById('ed-c3').value.trim();
+      const ans = parseInt(document.getElementById('ed-ans').value, 10) || 0;
+      const tip = document.getElementById('ed-tip').value.trim();
+
+      if (!q || !c0 || !c1 || !c2 || !c3) {
+        setEditorMsg('⚠️ 問題文と選択肢A〜Dをすべて入力してください。', true);
+        return;
+      }
+      const list = loadCustomQuestions();
+      list.unshift({ id: 'c_' + Date.now() + Math.random(), subject: subj, level, q, choices: [c0, c1, c2, c3], ans, tip });
+      saveCustomQuestions(list);
+      ['ed-q', 'ed-c0', 'ed-c1', 'ed-c2', 'ed-c3', 'ed-tip'].forEach(id => { document.getElementById(id).value = ''; });
+      renderCustomList();
+      setEditorMsg('✅ 問題を追加しました！');
+    });
+
+    // 全削除（2回押し確認）
+    let clearConfirmArmed = false;
+    document.getElementById('btn-clear-all-q').addEventListener('click', e => {
+      if (!clearConfirmArmed) {
+        clearConfirmArmed = true;
+        e.target.textContent = '⚠️ 本当に全削除？';
+        setTimeout(() => { clearConfirmArmed = false; e.target.textContent = '🗑️ 全削除'; }, 3000);
+        return;
+      }
+      clearConfirmArmed = false;
+      e.target.textContent = '🗑️ 全削除';
+      saveCustomQuestions([]);
+      renderCustomList();
+      setEditorMsg('🗑️ 自作問題をすべて削除しました。');
+    });
+
+    // AIプロンプトコピー
+    document.getElementById('btn-copy-ai-prompt').addEventListener('click', () => {
+      const promptText = `以下のテスト範囲から、4択クイズを10問作成し、そのままCSVとして貼り付けられる形式で出力してください（見出し行は不要・1行1問・カンマ区切り）。\n形式：\n問題文,選択肢A,選択肢B,選択肢C,選択肢D,正解(A-D),解説,科目,難易度(1-3)\n\n【テスト範囲】：ここに範囲やノートの内容を貼る`;
+      const ok = copyTextFallback(promptText);
+      setEditorMsg(ok ? '📋 AI用プロンプトをクリップボードにコピーしました！' : 'コピーに失敗しました。手動で入力してください。', !ok);
+    });
+
+    // サンプル5問貼り付け
+    document.getElementById('btn-paste-sample').addEventListener('click', () => {
+      const sample = [
+        '光合成が行われる植物細胞の細胞小器官は？,葉緑体,ミトコンドリア,リボソーム,ゴルジ体,A,葉緑体の中のクロロフィルが光エネルギーを吸収します。,生物,1',
+        '細胞呼吸でATPを大量に合成する細胞小器官は？,ミトコンドリア,葉緑体,液胞,中心体,A,酸素を用いて有機物を分解しATPを作ります。,生物,1',
+        '日本国憲法の三大原則は「国民主権」「基本的人権の尊重」とあと1つは？,平和主義,地方自治,三権分立,議院内閣制,A,第9条に規定される平和主義です。,政治経済,1',
+        '1929年にアメリカから始まり世界中に広がった経済危機は？,世界恐慌,オイルショック,リーマンショック,バブル崩壊,A,ニューヨーク株式市場の暴落（暗黒の木曜日）がきっかけです。,世界史,2',
+        '英単語「sustainable」の意味として最も適切なものは？,持続可能な,一時的な,伝統的な,人工的な,A,SDGsのS（Sustainable）に使われる超重要語です。,英語,2'
+      ].join('\n');
+      document.getElementById('csv-textarea').value = sample;
+      setEditorMsg('🧪 サンプル問題（5問）を貼り付けました。「一括インポート実行」を押してください。');
+    });
+
+    // CSV一括インポート
+    document.getElementById('btn-import-csv').addEventListener('click', () => {
+      const raw = document.getElementById('csv-textarea').value.trim();
+      if (!raw) { setEditorMsg('⚠️ CSVテキストが空です。', true); return; }
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+      const list = loadCustomQuestions();
+      let added = 0;
+      const ansMap = { '1': 0, '2': 1, '3': 2, '4': 3, 'A': 0, 'B': 1, 'C': 2, 'D': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+
+      lines.forEach(line => {
+        const cols = line.split(',').map(c => c.trim());
+        if (cols.length >= 6) {
+          const ansIdx = ansMap[cols[5]];
+          if (ansIdx !== undefined) {
+            list.unshift({
+              id: 'csv_' + Date.now() + '_' + Math.random(),
+              q: cols[0],
+              choices: [cols[1], cols[2], cols[3], cols[4]],
+              ans: ansIdx,
+              tip: cols[6] || '',
+              subject: cols[7] || '自作',
+              level: Math.min(3, Math.max(1, parseInt(cols[8], 10) || 2))
+            });
+            added++;
+          }
+        }
+      });
+      if (added > 0) {
+        saveCustomQuestions(list);
+        renderCustomList();
+        document.getElementById('csv-textarea').value = '';
+        setEditorMsg(`✅ ${added}問を一括インポートしました！`);
+      } else {
+        setEditorMsg('⚠️ 形式に合う行が見つかりませんでした。カンマ区切り6列以上を確認してください。', true);
+      }
+    });
+
+    // JSONエクスポート＆インポート
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const list = loadCustomQuestions();
+      if (list.length === 0) { setEditorMsg('⚠️ エクスポートする自作問題がありません。', true); return; }
+      const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'just_cunning_questions.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      setEditorMsg(`⬇️ ${list.length}問をJSONファイルとして保存しました。`);
+    });
+
+    document.getElementById('input-import-json').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed)) throw new Error('invalid');
+          const valid = parsed.filter(x => x.q && Array.isArray(x.choices) && x.choices.length === 4 && typeof x.ans === 'number');
+          const cur = loadCustomQuestions();
+          saveCustomQuestions(valid.concat(cur));
+          renderCustomList();
+          setEditorMsg(`⬆️ ${valid.length}問をJSONから読み込みました！`);
+        } catch (err) {
+          setEditorMsg('⚠️ JSONファイルの読み込みに失敗しました。', true);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // リザルトタブ切替
+    document.getElementById('res-tab-summary-btn').addEventListener('click', () => {
+      document.getElementById('res-tab-summary-btn').classList.add('active');
+      document.getElementById('res-tab-review-btn').classList.remove('active');
+      document.getElementById('res-panel-summary').classList.remove('hidden');
+      document.getElementById('res-panel-review').classList.add('hidden');
+    });
+    document.getElementById('res-tab-review-btn').addEventListener('click', () => {
+      document.getElementById('res-tab-review-btn').classList.add('active');
+      document.getElementById('res-tab-summary-btn').classList.remove('active');
+      document.getElementById('res-panel-review').classList.remove('hidden');
+      document.getElementById('res-panel-summary').classList.add('hidden');
+    });
+
+    // 4択・隠れる入力
+    choiceBtns.forEach(btn => {
+      btn.addEventListener('pointerdown', e => { e.preventDefault(); handleChoiceInput(parseInt(btn.dataset.idx, 10)); });
+    });
+
+    window.addEventListener('keydown', e => {
+      if (state.phase !== 'PLAYING') return;
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { hideInputs.shift = true; syncHidingState(); return; }
+      if (e.code === 'Space') { e.preventDefault(); hideInputs.space = true; syncHidingState(); return; }
+      if (e.code === 'KeyZ') { hideInputs.keyZ = true; syncHidingState(); return; }
+      if (e.code === 'Digit1' || e.code === 'KeyJ' || e.code === 'ArrowLeft') { e.preventDefault(); handleChoiceInput(0); }
+      else if (e.code === 'Digit2' || e.code === 'KeyK' || e.code === 'ArrowDown') { e.preventDefault(); handleChoiceInput(1); }
+      else if (e.code === 'Digit3' || e.code === 'KeyL' || e.code === 'ArrowUp') { e.preventDefault(); handleChoiceInput(2); }
+      else if (e.code === 'Digit4' || e.code === 'Semicolon' || e.code === 'ArrowRight') { e.preventDefault(); handleChoiceInput(3); }
+    });
+    window.addEventListener('keyup', e => {
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { hideInputs.shift = false; syncHidingState(); }
+      if (e.code === 'Space') { hideInputs.space = false; syncHidingState(); }
+      if (e.code === 'KeyZ') { hideInputs.keyZ = false; syncHidingState(); }
+    });
+
+    btnHide.addEventListener('pointerdown', e => { e.preventDefault(); hideInputs.pointer = true; syncHidingState(); });
+    window.addEventListener('pointerup', () => { if (hideInputs.pointer) { hideInputs.pointer = false; syncHidingState(); } });
+    window.addEventListener('pointercancel', () => { if (hideInputs.pointer) { hideInputs.pointer = false; syncHidingState(); } });
+
+    btnMute.addEventListener('click', () => { sfx.toggleMute(); syncMuteUI(); });
+    btnTitleSound.addEventListener('click', () => { sfx.toggleMute(); syncMuteUI(); });
+    document.getElementById('btn-mode-3period').addEventListener('click', () => startNewRun('3PERIOD'));
+    document.getElementById('btn-mode-endless').addEventListener('click', () => startNewRun('ENDLESS'));
+    document.getElementById('btn-mode-custom').addEventListener('click', () => startNewRun('CUSTOM'));
+    document.getElementById('btn-mode-weakness').addEventListener('click', () => startNewRun('WEAKNESS'));
+    document.getElementById('btn-retry').addEventListener('click', () => startNewRun(state.mode));
+    document.getElementById('btn-to-title').addEventListener('click', () => {
+      resultScreen.classList.add('hidden');
+      titleScreen.classList.remove('hidden');
+      refreshTitleBadges();
+    });
+
+    let lastTime = 0;
+    function gameLoop(ts) {
+      const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+      lastTime = ts;
+      updateGame(dt);
+      drawClassroom();
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.onload = function () {
+      resizeCanvases();
+      window.addEventListener('resize', resizeCanvases);
+      refreshTitleBadges();
+      syncMuteUI();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
